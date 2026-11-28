@@ -48,11 +48,11 @@ def seed(db_path: str | Path = DB) -> None:
         )
         con.execute(
             """INSERT OR IGNORE INTO packages
-               (id, release_id, format, architecture, sha256, provenance,
+               (id, release_id, format, architecture, platform_id, sha256, provenance,
                 redistribution, source_url, min_os_version, max_os_version,
                 abi, min_ram_mb, runtime, compatibility_layer, emulator)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            ("demo-notepad-sis", "demo-notepad-1", "sis", "armv5", None,
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            ("demo-notepad-sis", "demo-notepad-1", "sis", "armv5", "symbian-9.1", None,
              "reconstruction", "unknown", None, "9.1", "9.1", None, None,
              None, None, None),
         )
