@@ -29,6 +29,7 @@
 - [ ] validated OS/CPU/ABI/runtime and emulator capability matrices
 - [x] API integration tests for compatibility endpoint contract and status codes
 - [x] regression test for single-segment Android system package IDs observed on physical device
+- [x] seed three version-exact, observation-derived Android APK records and exercise positive application-ID matching
 
 ## Phase 3 — Distribution
 - [ ] official source links and release discovery
