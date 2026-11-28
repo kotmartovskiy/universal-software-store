@@ -2,7 +2,7 @@
 
 The prototype server listens on `127.0.0.1:8090`. It remains loopback-only because authentication and authorization are not implemented; do not expose it directly to a LAN or the internet.
 
-All current endpoints are read-only and return JSON except the root page.
+Catalog and compatibility endpoints are read-only JSON. The root page returns HTML and the package download endpoint streams binary data.
 
 ## Endpoints
 
@@ -16,7 +16,7 @@ Returns device profiles from SQLite, joined with their platform records.
 
 ### `GET /api/software` and `GET /api/catalog/software`
 
-Return software records with nested releases and packages. Each package includes its explicit nullable `target_platform`; it is never inferred from a selected device. Software includes explicit `publisher_kind`; packages expose optional artifact metadata after local registration. Software includes explicit `publisher_kind`; packages expose optional artifact metadata after local registration.
+Return software records with nested releases and packages. Each package includes its explicit nullable `target_platform`; it is never inferred from a selected device. Software includes explicit `publisher_kind`; packages expose optional artifact metadata after local registration.
 
 ### `GET /api/compatibility?package_id=<id>&device_id=<id>`
 
@@ -48,14 +48,6 @@ The exact score and reason depend on catalog metadata. The endpoint does not cla
 - Unknown package or device: HTTP 404.
 - Missing explicit package target platform or device platform profile: HTTP 200 with compatibility level `unknown`; no platform is inferred.
 - Dependency installation state is derived from the latest fresh device inventory scan. If there is no qualifying scan or its coverage is incomplete, the rules engine receives `unknown`, never an assumed `missing` or `confirmed`.
-
-### GET /api/packages/{package_id}/download
-
-Streams a locally registered artifact after rechecking SHA-256 and size. Missing artifacts return 404; integrity mismatch returns 409. The API does not expose server filesystem paths.
-
-Artifacts are registered only by trusted local code with catalog.artifacts.register_package_artifact(package_id, source_path). Publication requires an explicit package target platform. First-party software may publish its own build; third-party software requires explicit redistribution permission (allowed, permitted or redistributable). Unknown redistribution is not permission. APK records require an .apk file. Bytes are stored content-addressed under USS_ARTIFACT_ROOT (default var/artifacts).
-
-The hash verifies integrity against the local registration record, not publisher identity, signature or binary safety. No HTTP upload endpoint or publisher authentication exists.
 
 ### GET /api/packages/{package_id}/download
 
