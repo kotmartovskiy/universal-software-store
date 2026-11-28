@@ -49,7 +49,7 @@ def assess_package_compatibility(
         raise KeyError(f"device:{device_id}")
 
     dependency_result = resolve_package_dependencies(package_id, db_path)
-    dependencies_exist = bool(dependency_result["dependencies"])
+    dependencies_exist = any(not item["optional"] for item in dependency_result["dependencies"])
     # The catalog resolver cannot establish device installation. Never pass
     # catalog_state='resolved' as rules-engine dependency_state='confirmed'.
     dependency_states = ("unknown",) if dependencies_exist else ()
