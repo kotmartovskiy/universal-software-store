@@ -1,5 +1,6 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import sqlite3
 from urllib.parse import urlsplit
 
 from catalog.db import init_db
@@ -37,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_body(200, web_file.read_text(encoding="utf-8"), "text/html; charset=utf-8")
                 return
             self.send_json(404, {"error": "not_found"})
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, sqlite3.Error) as exc:
             self.send_json(500, {"error": "catalog_read_failed", "detail": str(exc)})
 
     def log_message(self, format: str, *args) -> None:
