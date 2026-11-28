@@ -1,0 +1,47 @@
+# Implementation status
+
+Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundation`.
+
+## Repository state
+
+- Default branch: `main`.
+- Work is isolated on `work/phase-1-catalog-foundation`; no merge or production deployment has been performed.
+- The repository contains three commits on `main`: initial architecture, SQLite catalog plus basic compatibility rules, and expanded compatibility rules/dependency schema.
+
+## Implemented
+
+- SQLite schema: software, platforms, devices, releases, packages, compatibility, dependencies and compatibility tools.
+- Catalog bootstrap and seed examples.
+- Deterministic compatibility prototype using OS family/version, CPU architecture, ABI, RAM, runtime and optional compatibility layer/emulator metadata.
+- Initial unit tests for compatibility outcomes.
+- The web shell serves a static device JSON file and a health endpoint.
+
+## Work in progress on this branch
+
+- Initialize/migrate the SQLite schema through one database entry point.
+- Make the sample seed compatible with the expanded schema and repeatable.
+- Add database migration and seed tests.
+- Add a Python 3.11 GitHub Actions workflow for compilation and unit tests.
+
+The workflow has been added, but no successful CI run has yet been confirmed for this branch. Do not treat the new tests as passing until the Actions run is inspected.
+
+## Known gaps and correctness risks
+
+1. **The web app is not a catalog client yet.** `server/app.py` reads `data/devices.json`; it does not initialize or query SQLite.
+2. **The compatibility score is heuristic.** A high score is not empirical proof that a package runs on a device.
+3. **ABI and runtime uncertainty can be understated.** The current evaluator can return `native` when OS and CPU architecture match even if ABI/runtime evidence is absent. This needs a conservative evidence policy before the result is user-facing.
+4. **Architecture aliases are incomplete.** CPU compatibility cannot be established from broad labels alone; ARM instruction level, endianness, ABI, loader and userspace libraries may matter.
+5. **Version parsing is approximate.** Numeric token extraction does not model every OS version scheme; malformed range metadata needs explicit validation.
+6. **Dependency schema is ahead of the evaluator.** Dependencies are stored but are not traversed or resolved.
+7. **Package trust is not implemented.** SHA-256/provenance columns are metadata only until ingestion and verification code exists.
+8. **Distribution is not implemented.** No package upload, local repository, client update protocol or Android store client exists.
+
+## Next vertical slice
+
+Connect the existing SQLite catalog to the HTTP server with a small read-only API:
+- initialize the database explicitly;
+- expose devices and software/releases/packages from SQLite;
+- expose compatibility results with reasons;
+- retain the current local web shell until API-backed views are tested.
+
+Do not start package hosting, APK auto-installation, account management or the AI layer before the catalog API and trust model are stable.
