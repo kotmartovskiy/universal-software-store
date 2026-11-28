@@ -27,8 +27,8 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 3. CPU/ABI coverage is incomplete, including loader and userspace-library evidence.
 4. Version parsing supports numeric dotted versions only; OS-specific schemes need dedicated comparators.
 5. Physical validation currently covers one Huawei P60 Pro / Android 12 configuration and its visible owner user only. Other OEMs, Android versions, work profiles and secondary users remain unverified. The collector requires an authorized debugging session; no Android-resident agent, background sync, signed device attestation or anti-tamper guarantee exists.
-6. Package hash calculation/verification, signatures and provenance history are not implemented.
-7. Package hosting, distribution, authentication, authorization and audit logging are not implemented.
+6. Local artifact SHA-256 and size verification are implemented for registered files; publisher signatures and provenance history are not implemented.
+7. Package download is implemented, but HTTP upload, publisher authentication, authenticated LAN distribution and audit logging are not implemented.
 
 ## Next vertical slice
 

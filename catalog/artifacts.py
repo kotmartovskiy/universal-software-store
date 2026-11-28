@@ -70,6 +70,7 @@ def register_package_artifact(package_id: str, source_path: str | Path,
         destination.parent.mkdir(parents=True, exist_ok=True)
         temp_path.replace(destination)
         verified_at = datetime.now(timezone.utc).isoformat()
+        safe_file_name = source.name.replace("\\r", "").replace("\\n", "").replace('"', "'")
         with connect(db_path) as con:
             con.execute(
                 """INSERT INTO package_artifacts
@@ -82,7 +83,6 @@ def register_package_artifact(package_id: str, source_path: str | Path,
                 (package_id, relative_path.as_posix(), safe_file_name, size, sha256, verified_at),
             )
             con.execute("UPDATE packages SET sha256=? WHERE id=?", (sha256, package_id))
-        safe_file_name = source.name.replace("\\r", "").replace("\\n", "").replace('"', "'")
         return {"package_id": package_id, "file_name": safe_file_name, "size_bytes": size,
                 "sha256": sha256, "verified_at": verified_at,
                 "download_url": f"/api/packages/{package_id}/download"}
