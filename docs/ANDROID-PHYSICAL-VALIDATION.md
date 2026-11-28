@@ -28,7 +28,9 @@ The read-only collector completed successfully and persisted the scan and device
 | Matched catalog packages | 0 |
 | Unmatched observations | 503 |
 
-Zero catalog matches are expected: the seed catalog contains no Android APK package records or explicit `android.application_id` mappings. The observations are still valid inventory entries; they do not prove catalog membership or compatibility.
+The initial baseline scan (before adding Android catalog records) produced 503 unmatched observations, as expected. After adding three explicit version-exact observation-derived catalog records and rerunning the collector against a fresh isolated database, the physical run completed with 3 matched and 500 unmatched observations, with zero ambiguous results. The exact matches were `com.android.chrome` / `151.0.7922.137`, `com.openai.chatgpt` / `1.2026.216`, and `org.telegram.messenger` / `13.2.2`. This validates the end-to-end ADB → version extraction → explicit identifier lookup → inventory persistence path.
+
+Important limitation: the three mappings were seeded from the same device observations, so this is a pipeline/round-trip validation, not independent proof of publisher identity, APK authenticity, or compatibility. The remaining 500 unmatched observations are not errors; no catalog records/mappings exist for them.
 
 ## Physical-device issue found and corrected
 
