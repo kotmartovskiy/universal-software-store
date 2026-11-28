@@ -69,6 +69,54 @@ def seed(db_path: str | Path = DB) -> None:
              "demo-notepad-sis", "nokia-n73", "partial"),
         )
 
+        # Observed Android package records. These describe exact package/version
+        # observations from one physical Android 12 device; they are not verified
+        # distributable APK artifacts or general compatibility claims.
+        con.execute(
+            """INSERT OR IGNORE INTO platforms
+               (id, os_family, os_version, cpu_arch, abi, memory_min_mb, runtimes_json)
+               VALUES (?, 'Android', '12', 'arm64-v8a', 'arm64-v8a', NULL, '[]')""",
+            ("android-sdk-31-12-arm64_v8a",),
+        )
+        android_observations = [
+            ("openai-chatgpt", "ChatGPT", "OpenAI",
+             "Observed Android application package; binary provenance and signature are not verified.",
+             "1.2026.216", "com.openai.chatgpt"),
+            ("telegram-android", "Telegram", "Telegram",
+             "Observed Android application package; binary provenance and signature are not verified.",
+             "13.2.2", "org.telegram.messenger"),
+            ("google-chrome-android", "Google Chrome", "Google",
+             "Observed Android application package; binary provenance and signature are not verified.",
+             "151.0.7922.137", "com.android.chrome"),
+        ]
+        for software_id, name, developer, description, version, application_id in android_observations:
+            release_id = f"{software_id}-{version}"
+            package_id = f"{release_id}-apk"
+            con.execute(
+                """INSERT OR IGNORE INTO software (id, name, developer, family_id, description)
+                   VALUES (?, ?, ?, 'android-observed', ?)""",
+                (software_id, name, developer, description),
+            )
+            con.execute(
+                """INSERT OR IGNORE INTO releases (id, software_id, version, release_date, status)
+                   VALUES (?, ?, ?, NULL, 'observed')""",
+                (release_id, software_id, version),
+            )
+            con.execute(
+                """INSERT OR IGNORE INTO packages
+                   (id, release_id, format, architecture, platform_id, provenance,
+                    redistribution, abi)
+                   VALUES (?, ?, 'apk', 'arm64-v8a', ?, 'device-observation',
+                           'unknown', 'arm64-v8a')""",
+                (package_id, release_id, "android-sdk-31-12-arm64_v8a"),
+            )
+            con.execute(
+                """INSERT OR IGNORE INTO package_identifiers
+                   (package_id, namespace, external_id, version)
+                   VALUES (?, 'android.application_id', ?, ?)""",
+                (package_id, application_id, version),
+            )
+
 
 if __name__ == "__main__":
     seed()
