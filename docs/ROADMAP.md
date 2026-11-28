@@ -33,6 +33,12 @@
 - [x] verify positive exact matches in a second physical Huawei P60 Pro collector run (3 matched; 500 remain unmatched)
 
 ## Phase 3 — Distribution
+- [x] explicit publisher classification and additive migration
+- [x] local artifact registration with content-addressed storage and SHA-256
+- [x] integrity verification before HTTP download
+- [ ] local publisher CLI and release workflow
+- [ ] authenticated LAN package repository
+- [ ] client-side verification, installation and update discovery
 - [ ] official source links and release discovery
 - [ ] mirrors and archive references
 - [ ] local LAN package repository

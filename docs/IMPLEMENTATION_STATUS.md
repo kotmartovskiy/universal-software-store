@@ -17,6 +17,9 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 - Missing target platform/device profile returns `unknown`; no platform inference.
 - Catalog dependency resolution is not passed to the rules engine as proof of device installation. When dependencies exist but inventory is absent, dependency evidence remains `unknown`.
 
+- Software publisher classification is explicit; existing records migrate to unknown rather than inferring ownership.
+- Local artifact registration requires an explicit target platform and either first-party ownership or explicit redistribution permission. Content-addressed storage records SHA-256 and size; download verifies both before streaming.
+
 ## Known gaps and correctness risks
 
 1. The UI displays device profiles only; software browsing and compatibility display are not implemented.
@@ -29,7 +32,7 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 
 ## Next vertical slice
 
-Extend physical validation to other Android/OEM versions and multi-user/work-profile devices; add catalog APK records and explicit application-ID/version mappings to exercise positive matching. Then implement collectors for other OS families. Consider signed device identity only if the threat model requires it.
+Add a local publisher CLI and register a real Receipt Vault APK as a first-party release. Then implement the Android store client against the catalog and download contracts. Keep the service loopback-only until authenticated LAN access is implemented.
 
 ## Boundaries
 

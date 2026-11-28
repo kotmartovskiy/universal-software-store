@@ -2,7 +2,7 @@
 
 Universal catalog and compatibility layer for software across computing generations: modern Android, Windows and Linux through Symbian, DOS, classic Mac, Amiga, ZX Spectrum and other historical platforms.
 
-**Current status:** SQLite catalog prototype, deterministic compatibility rules, recursive dependency catalog resolution, device-scoped inventory evidence storage and a read-only HTTP API for catalog browsing and package/device compatibility assessment.
+**Current status:** SQLite catalog prototype, deterministic compatibility rules, device inventory evidence, read-only catalog API, explicit publisher classification and local artifact registration/download with SHA-256 verification.
 
 ## Core model
 
@@ -35,11 +35,15 @@ Run tests:
 python -m unittest discover -s catalog/tests -v
 ```
 
+## Local package publication
+
+Trusted local code can register package bytes using catalog.artifacts.register_package_artifact(package_id, source_path). Registration requires an explicit target platform and either first-party ownership or explicit redistribution permission. Bytes are stored content-addressed; SHA-256 and size are rechecked before download. No HTTP upload endpoint exists, and the server remains loopback-only until authentication is implemented.
+
 ## Current boundaries
 
 - Android inventory can be collected read-only through an authorized ADB connection; exact package matching requires an explicit application-ID/version mapping. No signed device attestation exists.
 - Compatibility is static evidence classification, not a validated hardware compatibility oracle or execution guarantee.
-- Software browsing/compatibility UI, package ingestion and distribution are not implemented.
+- Android store client, publisher CLI, authenticated LAN distribution and automatic updates are not implemented.
 - Package hashes/provenance fields are metadata; hash validation and signature verification are not implemented.
 - No package upload, LAN repository or Android store client exists.
 

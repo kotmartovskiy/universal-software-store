@@ -31,6 +31,8 @@ class CatalogDatabaseTests(unittest.TestCase):
             self.assertIn("runtimes_json", self.columns(con, "platforms"))
             self.assertIn("min_os_version", self.columns(con, "packages"))
             self.assertIn("platform_id", self.columns(con, "packages"))
+            self.assertIn("publisher_kind", self.columns(con, "software"))
+            self.assertIn("package_artifacts", tables)
 
     def test_init_migrates_legacy_catalog(self):
         with closing(sqlite3.connect(self.db_path)) as con:
@@ -52,6 +54,7 @@ class CatalogDatabaseTests(unittest.TestCase):
             self.assertIn("min_os_version", self.columns(con, "packages"))
             self.assertIn("platform_id", self.columns(con, "packages"))
             self.assertIn("emulator", self.columns(con, "packages"))
+            self.assertIn("publisher_kind", self.columns(con, "software"))
 
     def test_seed_is_idempotent(self):
         seed(self.db_path)

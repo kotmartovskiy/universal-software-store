@@ -68,10 +68,7 @@ def register_package_artifact(package_id: str, source_path: str | Path,
         if not destination.is_relative_to(root):
             raise ValueError("artifact_path_outside_store")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if destination.exists():
-            temp_path.unlink()
-        else:
-            temp_path.replace(destination)
+        temp_path.replace(destination)
         verified_at = datetime.now(timezone.utc).isoformat()
         with connect(db_path) as con:
             con.execute(
@@ -82,10 +79,11 @@ def register_package_artifact(package_id: str, source_path: str | Path,
                      relative_path=excluded.relative_path, file_name=excluded.file_name,
                      size_bytes=excluded.size_bytes, sha256=excluded.sha256,
                      verified_at=excluded.verified_at""",
-                (package_id, relative_path.as_posix(), source.name, size, sha256, verified_at),
+                (package_id, relative_path.as_posix(), safe_file_name, size, sha256, verified_at),
             )
             con.execute("UPDATE packages SET sha256=? WHERE id=?", (sha256, package_id))
-        return {"package_id": package_id, "file_name": source.name, "size_bytes": size,
+        safe_file_name = source.name.replace("\\r", "").replace("\\n", "").replace('"', "'")
+        return {"package_id": package_id, "file_name": safe_file_name, "size_bytes": size,
                 "sha256": sha256, "verified_at": verified_at,
                 "download_url": f"/api/packages/{package_id}/download"}
     finally:

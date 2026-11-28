@@ -1,7 +1,9 @@
 import json
+import tempfile
 import threading
 import unittest
 from http.server import HTTPServer
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 from unittest.mock import patch
@@ -45,6 +47,29 @@ class CompatibilityApiTests(unittest.TestCase):
                 self.assertEqual(response.status, 200)
                 self.assertEqual(json.loads(response.read()), expected)
         assess.assert_called_once_with("p", "d")
+
+    def test_package_download_returns_registered_bytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            artifact_path = Path(temp) / "client.apk"
+            artifact_path.write_bytes(b"APK test bytes")
+            artifact = {
+                "path": artifact_path,
+                "file_name": "client.apk",
+                "size_bytes": artifact_path.stat().st_size,
+                "content_type": "application/vnd.android.package-archive",
+            }
+            with patch("server.app.get_verified_package_artifact", return_value=artifact):
+                with urlopen(self.base + "/api/packages/test-package/download") as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.read(), b"APK test bytes")
+                    self.assertEqual(response.headers["Content-Disposition"], 'attachment; filename="client.apk"')
+
+    def test_package_without_artifact_returns_404(self):
+        with patch("server.app.get_verified_package_artifact", return_value=None):
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(self.base + "/api/packages/absent/download")
+        self.assertEqual(ctx.exception.code, 404)
+        self.assertEqual(json.loads(ctx.exception.read())["error"], "artifact_not_found")
 
 
 if __name__ == "__main__":
