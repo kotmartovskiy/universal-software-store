@@ -35,7 +35,7 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
         con,
         "packages",
         (
-            ("min_os_version", "TEXT"), ("max_os_version", "TEXT"), ("abi", "TEXT"),
+            ("platform_id", "TEXT REFERENCES platforms(id)"), ("min_os_version", "TEXT"), ("max_os_version", "TEXT"), ("abi", "TEXT"),
             ("min_ram_mb", "INTEGER"), ("runtime", "TEXT"),
             ("compatibility_layer", "TEXT"), ("emulator", "TEXT"),
         ),
@@ -58,6 +58,7 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
             id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL,
             source_url TEXT, description TEXT
         );
+        CREATE INDEX IF NOT EXISTS idx_package_target_platform ON packages(platform_id);
         CREATE INDEX IF NOT EXISTS idx_dependencies_package ON dependencies(package_id);
         CREATE INDEX IF NOT EXISTS idx_dependencies_software ON dependencies(software_id);
         """
