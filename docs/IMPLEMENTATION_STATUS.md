@@ -12,7 +12,7 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 
 - SQLite schema: software, platforms, devices, releases, packages, compatibility, dependencies and compatibility tools.
 - Catalog bootstrap and seed examples.
-- Deterministic compatibility prototype using OS family/version, CPU architecture, ABI, RAM, runtime and optional compatibility layer/emulator metadata.
+- Deterministic compatibility evaluator using OS family/version, CPU architecture, ABI, RAM, runtime, declared device tools and dependency-state evidence.
 - Initial unit tests for compatibility outcomes.
 - The HTTP server serves device profiles and software/release/package records from SQLite through read-only endpoints.
 - The web shell obtains device profiles through the SQLite-backed `/api/devices` endpoint; the software endpoint is available but not yet presented in the UI.
@@ -32,10 +32,10 @@ The workflow is configured, but no successful CI run has yet been confirmed for 
 
 1. **The UI is only partially connected.** Device profiles are loaded from SQLite, but the UI does not yet browse software, releases or packages. The HTTP API is read-only.
 2. **The compatibility score is heuristic.** A high score is not empirical proof that a package runs on a device.
-3. **ABI and runtime uncertainty can be understated.** The current evaluator can return `native` when OS and CPU architecture match even if ABI/runtime evidence is absent. This needs a conservative evidence policy before the result is user-facing.
-4. **Architecture aliases are incomplete.** CPU compatibility cannot be established from broad labels alone; ARM instruction level, endianness, ABI, loader and userspace libraries may matter.
+3. **Compatibility evaluator is now conservative, but remains static.** `native` requires exact OS version, architecture and ABI evidence. Missing ABI/version/tool evidence cannot produce `native`; malformed numeric version ranges are treated as uncertain. Compatibility layers are considered `assisted` only when the device profile explicitly declares the tool available.
+4. **Architecture/ABI coverage remains incomplete.** ARM instruction level, endianness, 32-bit loader and userspace libraries still need richer device/package metadata. Conditional ARM and x86-on-x64 relations are not execution guarantees.
 5. **Version parsing is approximate.** Numeric token extraction does not model every OS version scheme; malformed range metadata needs explicit validation.
-6. **Dependency schema is ahead of the evaluator.** Dependencies are stored but are not traversed or resolved.
+6. **Dependency graph is not yet resolved from SQLite.** The evaluator accepts caller-supplied dependency states (`confirmed`, `missing`, `unknown`) and handles them conservatively, but graph traversal/version-constraint resolution is still outstanding.
 7. **Package trust is not implemented.** SHA-256/provenance columns are metadata only until ingestion and verification code exists.
 8. **Distribution is not implemented.** No package upload, local repository, client update protocol or Android store client exists.
 
