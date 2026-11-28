@@ -1,5 +1,6 @@
 import sqlite3
 import tempfile
+from contextlib import closing
 import unittest
 from pathlib import Path
 
@@ -20,7 +21,7 @@ class CatalogDatabaseTests(unittest.TestCase):
 
     def test_init_creates_catalog_and_compatibility_schema(self):
         init_db(self.db_path)
-        with sqlite3.connect(self.db_path) as con:
+        with closing(sqlite3.connect(self.db_path)) as con:
             tables = {row[0] for row in con.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'"
             )}
@@ -31,7 +32,7 @@ class CatalogDatabaseTests(unittest.TestCase):
             self.assertIn("min_os_version", self.columns(con, "packages"))
 
     def test_init_migrates_legacy_catalog(self):
-        with sqlite3.connect(self.db_path) as con:
+        with closing(sqlite3.connect(self.db_path)) as con:
             con.executescript(
                 """
                 CREATE TABLE software(id TEXT PRIMARY KEY, name TEXT NOT NULL,
@@ -44,7 +45,7 @@ class CatalogDatabaseTests(unittest.TestCase):
                 """
             )
         init_db(self.db_path)
-        with sqlite3.connect(self.db_path) as con:
+        with closing(sqlite3.connect(self.db_path)) as con:
             self.assertIn("memory_min_mb", self.columns(con, "platforms"))
             self.assertIn("runtimes_json", self.columns(con, "platforms"))
             self.assertIn("min_os_version", self.columns(con, "packages"))
@@ -53,7 +54,7 @@ class CatalogDatabaseTests(unittest.TestCase):
     def test_seed_is_idempotent(self):
         seed(self.db_path)
         seed(self.db_path)
-        with sqlite3.connect(self.db_path) as con:
+        with closing(sqlite3.connect(self.db_path)) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM devices").fetchone()[0], 2)
             self.assertEqual(con.execute("SELECT COUNT(*) FROM software").fetchone()[0], 1)
             self.assertEqual(con.execute("SELECT COUNT(*) FROM packages").fetchone()[0], 1)
