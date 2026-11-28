@@ -30,6 +30,7 @@
 - [x] API integration tests for compatibility endpoint contract and status codes
 - [x] regression test for single-segment Android system package IDs observed on physical device
 - [x] seed three version-exact, observation-derived Android APK records and exercise positive application-ID matching
+- [x] verify positive exact matches in a second physical Huawei P60 Pro collector run (3 matched; 500 remain unmatched)
 
 ## Phase 3 — Distribution
 - [ ] official source links and release discovery
