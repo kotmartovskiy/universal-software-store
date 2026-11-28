@@ -45,6 +45,6 @@ python -m unittest discover -s catalog/tests -v
 - Package hashes/provenance fields exist in the schema; package ingestion, signature verification and hash validation are not implemented.
 - No package upload, APK publication, LAN package repository or Android store client exists yet.
 
-See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md).
+API details: [HTTP API](docs/API.md). See also [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md).
 
 The project code is MIT licensed. Software binaries, trademarks and historical packages remain subject to their respective rights.
