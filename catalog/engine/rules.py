@@ -35,7 +35,7 @@ class Result:
     reason: str
 
 
-_VERSION_RE = re.compile(r"^\\d+(?:\\.\\d+)*$")
+_VERSION_RE = re.compile(r"^\d+(?:\.\d+)*$")
 _ARCH_ALIASES = {
     "x86_64": "amd64", "x64": "amd64", "i386": "x86",
     "i486": "x86", "i586": "x86", "i686": "x86",
