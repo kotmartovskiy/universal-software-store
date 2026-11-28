@@ -43,4 +43,6 @@ python -m unittest discover -s catalog/tests -v
 - Package hashes/provenance fields are metadata; hash validation and signature verification are not implemented.
 - No package upload, LAN repository or Android store client exists.
 
+The first physical Android collector validation succeeded on a Huawei P60 Pro; see [validation details](docs/ANDROID-PHYSICAL-VALIDATION.md).
+
 See [HTTP API](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md).
