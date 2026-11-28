@@ -40,10 +40,10 @@ The workflow is configured, but no successful CI run has yet been confirmed for 
 
 ## Next vertical slice
 
-Connect the existing SQLite catalog to the HTTP server with a small read-only API:
-- initialize the database explicitly;
-- expose devices and software/releases/packages from SQLite;
-- expose compatibility results with reasons;
-- retain the current local web shell until API-backed views are tested.
+Harden the compatibility evaluator before exposing its results to users:
+- do not return `native` when ABI/runtime evidence is insufficient;
+- validate OS version and architecture metadata instead of guessing;
+- make dependency-aware results distinguish confirmed, missing and unknown dependencies;
+- add regression cases for ARM ABI/loader and x86-on-x64 edge cases.
 
-Do not start package hosting, APK auto-installation, account management or the AI layer before the catalog API and trust model are stable.
+After that, add a read-only compatibility endpoint and a provenance/hash verification path. Package hosting, APK auto-installation, account management and the AI layer remain deferred.
