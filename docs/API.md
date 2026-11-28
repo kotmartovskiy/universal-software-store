@@ -1,4 +1,4 @@
-# HTTP API — prototype 0.2
+# HTTP API — prototype 0.3
 
 The prototype server listens on `127.0.0.1:8090`. It is intentionally bound to loopback only: there is no authentication or authorization yet, so it must not be exposed directly to a LAN or the internet.
 
@@ -10,55 +10,39 @@ All current endpoints are read-only and return JSON except the root page.
 
 Returns service identity and prototype schema version.
 
-Example:
-
-```json
-{"status":"ok","project":"universal-software-store","schema":"0.2"}
-```
+Example: `{"status":"ok","project":"universal-software-store","schema":"0.3"}`
 
 ### `GET /api/devices`
 
 Returns device profiles from SQLite, joined with their platform records.
 
-Each device contains:
-- `id`, `vendor`, `model`;
-- `cpu.architecture` and optional `cpu.family`;
-- `os.family` and `os.version`;
-- optional `abi`, `runtimes`, `memory_mb`, `display`, `formats`.
+### `GET /api/software` and `GET /api/catalog/software`
 
-### `GET /api/software`
-
-Returns software records with nested releases and packages. Package fields include format, architecture, SHA-256 metadata, provenance, redistribution status, source URL and declared compatibility requirements.
-
-### `GET /api/catalog/software`
-
-Alias for `/api/software`.
+Return software records with nested releases and packages. Each package includes its explicit nullable `target_platform`; it is never inferred from a selected device.
 
 ### `GET /`
 
-Returns the prototype HTML page. The current page displays device profiles; software browsing is not implemented in the UI yet.
+Returns the prototype HTML page. Software browsing is not implemented in the UI yet.
 
-## Current limitations
+## Dependency resolver (library function; not yet an HTTP endpoint)
+
+`catalog.dependencies.resolve_package_dependencies(package_id, db_path=DB, installed_package_ids=None)` traverses package and software dependency records recursively.
+
+The result deliberately separates:
+- `catalog_state`: `resolved`, `missing`, or `unknown` based on catalog records;
+- `device_state`: `confirmed`, `missing`, or `unknown`, based only on an explicitly supplied installed-package inventory.
+
+A catalog match is not evidence that the dependency is installed. If no installed inventory is supplied, device state remains `unknown`. A supplied inventory is treated as an authoritative snapshot for the package IDs it contains.
+
+Required missing catalog dependencies produce `missing`; optional missing dependencies are reported as `optional_missing` and do not fail the root package. Cycles, ambiguous software-to-package resolution, missing target-platform metadata, and unsupported version constraints produce `unknown`.
+
+Supported version constraints are a single numeric comparator: `1.2`, `=1.2`, `==1.2`, `>=1.2`, `<=1.2`, `>1.2`, `<1.2`. Compound ranges, wildcards, prerelease/build metadata and platform-specific version schemes are not interpreted.
+
+## Limitations
 
 - No write endpoints, package upload, download or update delivery.
-- No authentication, authorization, user roles or audit log.
+- No authentication, authorization, roles or audit log.
 - No pagination, search, filters or API version negotiation.
-- SHA-256 and provenance values are returned as catalog metadata; the server does not yet verify package bytes or signatures.
-- The server binds to loopback. LAN access requires a separate authenticated deployment design.
-- Compatibility results are not exposed through the API until the evaluator's evidence and uncertainty rules are hardened.
-
-
-## Compatibility assessment (internal evaluator; not yet an HTTP endpoint)
-
-The evaluator distinguishes `native`, `partial`, `assisted`, `unknown` and `unsupported`. These are static evidence classifications, not empirical execution guarantees.
-
-- `native` requires exact OS version, CPU architecture and ABI evidence.
-- ARM instruction-set relationships and x86-on-x64 are conditional; ABI, loader and userspace support still matter.
-- A compatibility layer/emulator is considered available only when explicitly listed in the target platform's `available_tools`.
-- Dependency states supplied by a future resolver are `confirmed`, `missing` or `unknown`. The current evaluator handles these states, but does not yet traverse the SQLite dependency graph.
-- Wildcard/non-numeric version strings such as `3.x` are not treated as numeric versions.
-
-
-## Package target platform
-
-Each package now includes a nullable `target_platform` object. It is sourced from the package's explicit `platform_id` relationship, not inferred from the device selected for a compatibility check. The object contains platform ID, OS family/version, CPU architecture, ABI and declared runtimes. A missing target platform is represented as `null`; consumers must treat compatibility as unknown rather than assuming the selected device's OS.
+- Hash/provenance fields are metadata; bytes and signatures are not verified.
+- Compatibility assessment is not exposed as an HTTP endpoint yet.
+- Static catalog compatibility is not an empirical execution guarantee.

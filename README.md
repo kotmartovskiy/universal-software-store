@@ -2,7 +2,7 @@
 
 Universal catalog and compatibility layer for software across computing generations: modern Android, Windows and Linux through Symbian, DOS, classic Mac, Amiga, ZX Spectrum and other historical platforms.
 
-**Current status:** early catalog-core prototype. SQLite schema, repeatable seed data, an initial deterministic compatibility evaluator and read-only HTTP catalog endpoints exist.
+**Current status:** catalog-core prototype with SQLite, repeatable seed data, deterministic static compatibility rules, recursive dependency catalog resolution and read-only HTTP catalog endpoints.
 
 ## Core model
 
@@ -21,15 +21,13 @@ Universal catalog and compatibility layer for software across computing generati
 
 Python 3.11+; no third-party packages are currently required.
 
-From the repository root:
-
 ```bash
 python -m catalog.db
 python -m catalog.seed
 python -m server.app
 ```
 
-The catalog database is created at `catalog/store.db` (ignored by Git). The HTTP server listens on `127.0.0.1:8090`. Its read-only `/api/devices` and `/api/software` endpoints now read from SQLite.
+The HTTP server listens on `127.0.0.1:8090`. Read-only endpoints: `/api/devices` and `/api/software`.
 
 Run tests:
 
@@ -39,12 +37,10 @@ python -m unittest discover -s catalog/tests -v
 
 ## Current boundaries
 
-- SQLite is exposed through initial read-only device and software endpoints; writes and package ingestion are not implemented.
-- Compatibility rules are an initial heuristic, not a validated hardware compatibility oracle.
-- Dependency records are modeled, but the evaluator does not yet resolve dependency graphs.
-- Package hashes/provenance fields exist in the schema; package ingestion, signature verification and hash validation are not implemented.
-- No package upload, APK publication, LAN package repository or Android store client exists yet.
+- Dependency resolution describes catalog state separately from device installation state; no installed-software inventory agent exists.
+- Compatibility remains a static evidence classification, not a validated hardware compatibility oracle.
+- HTTP compatibility endpoint, software browsing UI, package ingestion and distribution are not implemented.
+- Package hashes/provenance fields are metadata; hash validation and signature verification are not implemented.
+- No package upload, LAN repository or Android store client exists.
 
-API details: [HTTP API](docs/API.md). See also [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md).
-
-The project code is MIT licensed. Software binaries, trademarks and historical packages remain subject to their respective rights.
+See [HTTP API](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md).
