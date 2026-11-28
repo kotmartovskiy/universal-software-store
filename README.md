@@ -2,7 +2,7 @@
 
 Universal catalog and compatibility layer for software across computing generations: modern Android, Windows and Linux through Symbian, DOS, classic Mac, Amiga, ZX Spectrum and other historical platforms.
 
-**Current status:** early catalog-core prototype. SQLite schema, seed data, an initial deterministic compatibility evaluator and unit tests exist. The HTTP interface is still a separate read-only shell and is not yet connected to the SQLite catalog.
+**Current status:** early catalog-core prototype. SQLite schema, repeatable seed data, an initial deterministic compatibility evaluator and read-only HTTP catalog endpoints exist.
 
 ## Core model
 
@@ -29,7 +29,7 @@ python -m catalog.seed
 python -m server.app
 ```
 
-The catalog database is created at `catalog/store.db` (ignored by Git). The prototype HTTP server listens on `127.0.0.1:8090`; at this stage its device list is read from `data/devices.json`, not from SQLite.
+The catalog database is created at `catalog/store.db` (ignored by Git). The HTTP server listens on `127.0.0.1:8090`. Its read-only `/api/devices` and `/api/software` endpoints now read from SQLite.
 
 Run tests:
 
@@ -39,7 +39,7 @@ python -m unittest discover -s catalog/tests -v
 
 ## Current boundaries
 
-- SQLite schema and seed/bootstrap are being hardened; the database is not yet exposed through the HTTP API.
+- SQLite is exposed through initial read-only device and software endpoints; writes and package ingestion are not implemented.
 - Compatibility rules are an initial heuristic, not a validated hardware compatibility oracle.
 - Dependency records are modeled, but the evaluator does not yet resolve dependency graphs.
 - Package hashes/provenance fields exist in the schema; package ingestion, signature verification and hash validation are not implemented.
