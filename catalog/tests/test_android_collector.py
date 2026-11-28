@@ -85,6 +85,14 @@ class AndroidCollectorTests(unittest.TestCase):
         )
         self.assertEqual(parsed, {"org.example.demo"})
 
+    def test_single_segment_android_system_package_ids_are_kept(self):
+        from catalog.android_collector import _package_names
+        parsed = _package_names(
+            "package:/system/framework/framework-res.apk=android installer=null\n"
+            "package:/system/framework/framework-res-hwext.apk=androidhwext installer=null\n"
+        )
+        self.assertEqual(parsed, {"android", "androidhwext"})
+
     def test_unmapped_app_is_recorded_but_not_falsely_matched(self):
         def runner(argv, **kwargs):
             command = " ".join(argv)
