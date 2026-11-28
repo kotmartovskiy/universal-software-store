@@ -9,6 +9,14 @@ class CompatibilityTests(unittest.TestCase):
         d = Platform("Symbian", "9.1", "armv5", abi="eabi")
         self.assertEqual(compare(p, d).level, "native")
 
+
+    def test_numeric_version_parser_accepts_dotted_versions(self):
+        p = Package("Symbian", "9.1", "armv5", "sis", abi="eabi")
+        d = Platform("Symbian", "9.1", "armv5", abi="eabi")
+        result = compare(p, d)
+        self.assertEqual(result.level, "native")
+        self.assertIn("OS version exact", result.reason)
+
     def test_missing_abi_prevents_native(self):
         p = Package("Symbian", "9.1", "armv5", "sis")
         d = Platform("Symbian", "9.1", "armv5")
