@@ -7,6 +7,7 @@ from typing import Any
 
 from catalog.db import DB, connect
 from catalog.dependencies import resolve_package_dependencies
+from catalog.inventory import get_device_inventory_evidence
 from catalog.engine.rules import Package, Platform, Result, compare
 
 
@@ -48,11 +49,30 @@ def assess_package_compatibility(
     if device_row is None:
         raise KeyError(f"device:{device_id}")
 
-    dependency_result = resolve_package_dependencies(package_id, db_path)
-    dependencies_exist = any(not item["optional"] for item in dependency_result["dependencies"])
-    # The catalog resolver cannot establish device installation. Never pass
-    # catalog_state='resolved' as rules-engine dependency_state='confirmed'.
-    dependency_states = ("unknown",) if dependencies_exist else ()
+    catalog_dependencies = resolve_package_dependencies(package_id, db_path)
+    package_ids = {package_id}
+
+    def collect_dependency_ids(nodes):
+        for node in nodes:
+            if node.get("package_id"):
+                package_ids.add(node["package_id"])
+            collect_dependency_ids(node.get("children", []))
+
+    collect_dependency_ids(catalog_dependencies["dependencies"])
+    inventory_evidence = get_device_inventory_evidence(device_id, package_ids, db_path)
+    dependency_result = resolve_package_dependencies(
+        package_id, db_path, installed_package_states=inventory_evidence["states"]
+    )
+    dependency_states_list = []
+
+    def collect_dependency_states(nodes):
+        for node in nodes:
+            if not node["optional"]:
+                dependency_states_list.append(node["device_state"])
+            collect_dependency_states(node.get("children", []))
+
+    collect_dependency_states(dependency_result["dependencies"])
+    dependency_states = tuple(dependency_states_list)
 
     if not package_row["platform_id"] or not package_row["target_os_family"]:
         result = Result("unknown", 0, "package has no explicit target platform; compatibility cannot be evaluated")
@@ -110,9 +130,10 @@ def assess_package_compatibility(
             "reason": result.reason,
         },
         "dependency_resolution": dependency_result,
+        "inventory_evidence": inventory_evidence,
         "evidence_limits": [
             "This is a static catalog assessment, not an execution test.",
-            "No installed-software inventory is connected; dependency availability on the device remains unknown.",
+            "Inventory evidence is only as reliable as the collector, package matching and declared scan coverage.",
             "The package target platform is explicit catalog data and is never inferred from the selected device.",
         ],
     }

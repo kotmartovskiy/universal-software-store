@@ -42,6 +42,7 @@ def resolve_package_dependencies(
     package_id: str,
     db_path: str | Path = DB,
     installed_package_ids: set[str] | None = None,
+    installed_package_states: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Resolve catalog edges; device installation is a separate evidence channel.
 
@@ -154,7 +155,9 @@ def resolve_package_dependencies(
                     else:
                         state = memo.get(target, "unknown")
                         item["children"] = describe(target, seen)
-                    if installed_package_ids is not None:
+                    if installed_package_states is not None:
+                        item["device_state"] = installed_package_states.get(target, "unknown")
+                    elif installed_package_ids is not None:
                         item["device_state"] = "confirmed" if target in installed_package_ids else "missing"
             item["catalog_state"] = "optional_missing" if edge["optional"] and state == "missing" else state
             result.append(item)
@@ -163,9 +166,11 @@ def resolve_package_dependencies(
     return {
         "package_id": package_id,
         "catalog_state": catalog_state,
-        "device_state": ("unknown" if installed_package_ids is None else
+        "device_state": (installed_package_states.get(package_id, "unknown") if installed_package_states is not None else
+                         "unknown" if installed_package_ids is None else
                          "confirmed" if package_id in installed_package_ids else "missing"),
-        "device_state_basis": "installed_package_ids evidence" if installed_package_ids is not None else "not supplied",
+        "device_state_basis": "per-package inventory evidence" if installed_package_states is not None else
+                              "installed_package_ids evidence" if installed_package_ids is not None else "not supplied",
         "dependencies": describe(package_id, set()),
         "limitations": [
             "Catalog resolution is not proof of installation or runtime availability.",

@@ -61,6 +61,33 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS idx_package_target_platform ON packages(platform_id);
         CREATE INDEX IF NOT EXISTS idx_dependencies_package ON dependencies(package_id);
         CREATE INDEX IF NOT EXISTS idx_dependencies_software ON dependencies(software_id);
+        CREATE TABLE IF NOT EXISTS inventory_scans (
+            id TEXT PRIMARY KEY,
+            device_id TEXT NOT NULL,
+            observed_at TEXT NOT NULL,
+            source TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('complete', 'partial', 'failed')),
+            coverage_json TEXT NOT NULL DEFAULT '[]',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(device_id) REFERENCES devices(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_inventory_scans_device_time
+            ON inventory_scans(device_id, observed_at);
+        CREATE TABLE IF NOT EXISTS inventory_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            scan_id TEXT NOT NULL,
+            package_id TEXT,
+            package_format TEXT,
+            external_id TEXT,
+            name TEXT,
+            version TEXT,
+            match_status TEXT NOT NULL DEFAULT 'unmatched'
+                CHECK(match_status IN ('matched', 'unmatched', 'ambiguous')),
+            FOREIGN KEY(scan_id) REFERENCES inventory_scans(id) ON DELETE CASCADE,
+            FOREIGN KEY(package_id) REFERENCES packages(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_inventory_items_scan_package
+            ON inventory_items(scan_id, package_id);
         """
     )
 

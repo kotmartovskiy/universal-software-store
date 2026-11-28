@@ -6,6 +6,7 @@ from pathlib import Path
 from catalog.assessment import assess_package_compatibility
 from catalog.db import connect
 from catalog.seed import seed
+from catalog.inventory import record_inventory_scan
 
 
 class CompatibilityAssessmentTests(unittest.TestCase):
@@ -50,6 +51,20 @@ class CompatibilityAssessmentTests(unittest.TestCase):
             )
         result = assess_package_compatibility("demo-notepad-sis", "nokia-n73", self.db)
         self.assertEqual(result["compatibility"], baseline["compatibility"])
+
+    def test_inventory_evidence_is_exposed_without_inventing_dependencies(self):
+        record_inventory_scan(
+            "nokia-n73",
+            observed_at="2026-11-28T11:00:00+00:00",
+            source="test",
+            status="complete",
+            covered_formats=["sis"],
+            items=[{"package_id": "demo-notepad-sis", "match_status": "matched"}],
+            db_path=self.db,
+        )
+        result = assess_package_compatibility("demo-notepad-sis", "nokia-n73", self.db)
+        self.assertEqual(result["inventory_evidence"]["states"]["demo-notepad-sis"], "confirmed")
+        self.assertEqual(result["dependency_resolution"]["device_state"], "confirmed")
 
     def test_unknown_ids_raise_key_error(self):
         with self.assertRaises(KeyError):

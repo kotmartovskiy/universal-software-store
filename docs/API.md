@@ -47,7 +47,7 @@ The exact score and reason depend on catalog metadata. The endpoint does not cla
 - Missing `package_id` or `device_id`: HTTP 400.
 - Unknown package or device: HTTP 404.
 - Missing explicit package target platform or device platform profile: HTTP 200 with compatibility level `unknown`; no platform is inferred.
-- If the package has dependencies but no installed-software inventory is available, the rules engine receives dependency state `unknown`, never `confirmed`.
+- Dependency installation state is derived from the latest fresh device inventory scan. If there is no qualifying scan or its coverage is incomplete, the rules engine receives `unknown`, never an assumed `missing` or `confirmed`.
 
 ## Dependency resolver
 
