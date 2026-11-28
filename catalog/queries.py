@@ -1,0 +1,118 @@
+import json
+from pathlib import Path
+from typing import Any
+
+from catalog.db import DB, connect
+
+
+def _decode_json(value: str | None, fallback: Any) -> Any:
+    if not value:
+        return fallback
+    try:
+        return json.loads(value)
+    except (TypeError, json.JSONDecodeError):
+        return fallback
+
+
+def list_devices(db_path: str | Path = DB) -> list[dict[str, Any]]:
+    with connect(db_path) as con:
+        rows = con.execute(
+            """SELECT d.id, d.vendor, d.model, d.memory_mb, d.metadata_json,
+                      p.os_family, p.os_version, p.cpu_arch, p.abi, p.runtimes_json
+               FROM devices AS d
+               LEFT JOIN platforms AS p ON p.id = d.platform_id
+               ORDER BY d.vendor, d.model"""
+        ).fetchall()
+
+    devices = []
+    for row in rows:
+        metadata = _decode_json(row["metadata_json"], {})
+        runtimes = _decode_json(row["runtimes_json"], [])
+        devices.append(
+            {
+                "id": row["id"],
+                "vendor": row["vendor"],
+                "model": row["model"],
+                "cpu": {
+                    "architecture": row["cpu_arch"],
+                    "family": metadata.get("cpu_family"),
+                },
+                "os": {
+                    "family": row["os_family"],
+                    "version": row["os_version"],
+                },
+                "abi": row["abi"],
+                "runtimes": runtimes,
+                "memory_mb": row["memory_mb"],
+                "display": metadata.get("display"),
+                "formats": metadata.get("formats", []),
+            }
+        )
+    return devices
+
+
+def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
+    with connect(db_path) as con:
+        rows = con.execute(
+            """SELECT
+                   s.id AS software_id, s.name, s.developer, s.family_id, s.description,
+                   r.id AS release_id, r.version, r.release_date, r.status,
+                   p.id AS package_id, p.format, p.architecture, p.sha256,
+                   p.provenance, p.redistribution, p.source_url,
+                   p.min_os_version, p.max_os_version, p.abi, p.min_ram_mb,
+                   p.runtime, p.compatibility_layer, p.emulator
+               FROM software AS s
+               LEFT JOIN releases AS r ON r.software_id = s.id
+               LEFT JOIN packages AS p ON p.release_id = r.id
+               ORDER BY s.name, r.release_date, r.version, p.id"""
+        ).fetchall()
+
+    software_by_id: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        item = software_by_id.setdefault(
+            row["software_id"],
+            {
+                "id": row["software_id"],
+                "name": row["name"],
+                "developer": row["developer"],
+                "family_id": row["family_id"],
+                "description": row["description"],
+                "releases": [],
+            },
+        )
+        if row["release_id"] is None:
+            continue
+
+        release_by_id = {release["id"]: release for release in item["releases"]}
+        release = release_by_id.get(row["release_id"])
+        if release is None:
+            release = {
+                "id": row["release_id"],
+                "version": row["version"],
+                "release_date": row["release_date"],
+                "status": row["status"],
+                "packages": [],
+            }
+            item["releases"].append(release)
+
+        if row["package_id"] is not None:
+            release["packages"].append(
+                {
+                    "id": row["package_id"],
+                    "format": row["format"],
+                    "architecture": row["architecture"],
+                    "sha256": row["sha256"],
+                    "provenance": row["provenance"],
+                    "redistribution": row["redistribution"],
+                    "source_url": row["source_url"],
+                    "min_os_version": row["min_os_version"],
+                    "max_os_version": row["max_os_version"],
+                    "abi": row["abi"],
+                    "min_ram_mb": row["min_ram_mb"],
+                    "runtime": row["runtime"],
+                    "compatibility_layer": row["compatibility_layer"],
+                    "emulator": row["emulator"],
+                }
+            )
+
+    return list(software_by_id.values())
