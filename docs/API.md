@@ -57,3 +57,8 @@ The evaluator distinguishes `native`, `partial`, `assisted`, `unknown` and `unsu
 - A compatibility layer/emulator is considered available only when explicitly listed in the target platform's `available_tools`.
 - Dependency states supplied by a future resolver are `confirmed`, `missing` or `unknown`. The current evaluator handles these states, but does not yet traverse the SQLite dependency graph.
 - Wildcard/non-numeric version strings such as `3.x` are not treated as numeric versions.
+
+
+## Package target platform
+
+Each package now includes a nullable `target_platform` object. It is sourced from the package's explicit `platform_id` relationship, not inferred from the device selected for a compatibility check. The object contains platform ID, OS family/version, CPU architecture, ABI and declared runtimes. A missing target platform is represented as `null`; consumers must treat compatibility as unknown rather than assuming the selected device's OS.
