@@ -50,11 +50,11 @@ def _package_names(output: str) -> set[str]:
             continue
         value = line[len("package:"):]
         if "=" in value:
-            match = re.search(r"=([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)(?:\s|$)", value)
+            match = re.search(r"=([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)(?:\s|$)", value)
             value = match.group(1) if match else ""
         else:
             value = value.split()[0] if value.split() else ""
-        if value and re.fullmatch(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+", value):
+        if value and re.fullmatch(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", value):
             result.add(value)
     return result
 
