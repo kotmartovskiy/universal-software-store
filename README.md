@@ -2,7 +2,7 @@
 
 Universal catalog and compatibility layer for software across computing generations: modern Android, Windows and Linux through Symbian, DOS, classic Mac, Amiga, ZX Spectrum and other historical platforms.
 
-**Current status:** catalog-core prototype with SQLite, repeatable seed data, deterministic static compatibility rules, recursive dependency catalog resolution and read-only HTTP catalog endpoints.
+**Current status:** SQLite catalog prototype, deterministic compatibility rules, recursive dependency catalog resolution and read-only HTTP API for catalog browsing and package/device compatibility assessment.
 
 ## Core model
 
@@ -27,7 +27,7 @@ python -m catalog.seed
 python -m server.app
 ```
 
-The HTTP server listens on `127.0.0.1:8090`. Read-only endpoints: `/api/devices` and `/api/software`.
+The HTTP server listens on `127.0.0.1:8090`. Read-only endpoints: `/api/devices`, `/api/software` and `/api/compatibility?package_id=<id>&device_id=<id>`.
 
 Run tests:
 
@@ -37,9 +37,9 @@ python -m unittest discover -s catalog/tests -v
 
 ## Current boundaries
 
-- Dependency resolution describes catalog state separately from device installation state; no installed-software inventory agent exists.
-- Compatibility remains a static evidence classification, not a validated hardware compatibility oracle.
-- HTTP compatibility endpoint, software browsing UI, package ingestion and distribution are not implemented.
+- Dependency resolution separates catalog state from device installation state; no installed-software inventory agent exists.
+- Compatibility is static evidence classification, not a validated hardware compatibility oracle or execution guarantee.
+- Software browsing/compatibility UI, package ingestion and distribution are not implemented.
 - Package hashes/provenance fields are metadata; hash validation and signature verification are not implemented.
 - No package upload, LAN repository or Android store client exists.
 

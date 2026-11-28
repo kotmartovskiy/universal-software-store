@@ -1,10 +1,11 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import sqlite3
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from catalog.db import init_db
 from catalog.queries import list_devices, list_software
+from catalog.assessment import assess_package_compatibility
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -21,16 +22,34 @@ class Handler(BaseHTTPRequestHandler):
         self.send_body(status, json.dumps(payload, ensure_ascii=False))
 
     def do_GET(self) -> None:
-        path = urlsplit(self.path).path
+        parsed = urlsplit(self.path)
+        path = parsed.path
         try:
             if path == "/api/health":
-                self.send_json(200, {"status": "ok", "project": "universal-software-store", "schema": "0.2"})
+                self.send_json(200, {"status": "ok", "project": "universal-software-store", "schema": "0.3"})
                 return
             if path == "/api/devices":
                 self.send_json(200, {"devices": list_devices()})
                 return
             if path in ("/api/software", "/api/catalog/software"):
                 self.send_json(200, {"software": list_software()})
+                return
+            if path == "/api/compatibility":
+                params = parse_qs(parsed.query)
+                package_id = params.get("package_id", [None])[0]
+                device_id = params.get("device_id", [None])[0]
+                if not package_id or not device_id:
+                    self.send_json(400, {
+                        "error": "missing_parameters",
+                        "required": ["package_id", "device_id"],
+                    })
+                    return
+                try:
+                    result = assess_package_compatibility(package_id, device_id)
+                except KeyError as exc:
+                    self.send_json(404, {"error": "catalog_item_not_found", "item": str(exc)})
+                    return
+                self.send_json(200, result)
                 return
             if path in ("/", "/index.html"):
                 from pathlib import Path
@@ -42,7 +61,6 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(500, {"error": "catalog_read_failed", "detail": str(exc)})
 
     def log_message(self, format: str, *args) -> None:
-        # Keep the prototype quiet; request logging will be replaced by structured audit logs.
         return
 
 

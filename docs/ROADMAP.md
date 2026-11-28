@@ -21,10 +21,10 @@
 - [x] dependency graph schema
 - [x] SQLite-backed recursive catalog dependency resolution
 - [x] optional dependency, ambiguity, cycle and conservative version-constraint handling
+- [x] read-only package/device compatibility assessment endpoint
 - [ ] installed-software inventory/evidence model
-- [ ] read-only compatibility assessment endpoint
 - [ ] validated OS/CPU/ABI/runtime and emulator capability matrices
-- [ ] regression tests using real device/package cases
+- [ ] API integration tests and regression cases from real devices/packages
 
 ## Phase 3 — Distribution
 - [ ] official source links and release discovery
@@ -35,7 +35,7 @@
 
 ## Phase 4 — UI
 - [x] initial local web shell
-- [ ] search, device selector and software/release/package pages
+- [ ] software search, device selector and software/release/package pages
 - [ ] compatibility explanation
 - [ ] package provenance and verification status
 
