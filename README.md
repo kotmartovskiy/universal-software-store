@@ -6,7 +6,7 @@ Universal catalog and compatibility layer for software across computing generati
 
 ## Core model
 
-`Software -> Release -> Package -> Platform/OS -> Device -> Compatibility -> Provenance/Source/Hash`
+`Software -> Release -> Package -> Target Platform -> Device -> Compatibility -> Provenance/Source/Hash`
 
 ## Principles
 
