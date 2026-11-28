@@ -24,10 +24,11 @@
 - [x] read-only package/device compatibility assessment endpoint
 - [x] additive device inventory snapshot/evidence model with explicit coverage and freshness
 - [x] first Android package inventory collector via read-only ADB; explicit application-ID/version mapping
-- [ ] Android collector validation on physical devices and Android/OEM variants
+- [x] first physical Android collector validation on Huawei P60 Pro (Android 12 / SDK 31); 503 package IDs enumerated for visible owner user
+- [ ] broader Android/OEM and multi-user/work-profile validation
 - [ ] validated OS/CPU/ABI/runtime and emulator capability matrices
 - [x] API integration tests for compatibility endpoint contract and status codes
-- [ ] regression cases from real devices/packages
+- [x] regression test for single-segment Android system package IDs observed on physical device
 
 ## Phase 3 — Distribution
 - [ ] official source links and release discovery
