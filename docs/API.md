@@ -46,3 +46,14 @@ Returns the prototype HTML page. The current page displays device profiles; soft
 - SHA-256 and provenance values are returned as catalog metadata; the server does not yet verify package bytes or signatures.
 - The server binds to loopback. LAN access requires a separate authenticated deployment design.
 - Compatibility results are not exposed through the API until the evaluator's evidence and uncertainty rules are hardened.
+
+
+## Compatibility assessment (internal evaluator; not yet an HTTP endpoint)
+
+The evaluator distinguishes `native`, `partial`, `assisted`, `unknown` and `unsupported`. These are static evidence classifications, not empirical execution guarantees.
+
+- `native` requires exact OS version, CPU architecture and ABI evidence.
+- ARM instruction-set relationships and x86-on-x64 are conditional; ABI, loader and userspace support still matter.
+- A compatibility layer/emulator is considered available only when explicitly listed in the target platform's `available_tools`.
+- Dependency states supplied by a future resolver are `confirmed`, `missing` or `unknown`. The current evaluator handles these states, but does not yet traverse the SQLite dependency graph.
+- Wildcard/non-numeric version strings such as `3.x` are not treated as numeric versions.
