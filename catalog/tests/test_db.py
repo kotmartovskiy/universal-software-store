@@ -50,6 +50,7 @@ class CatalogDatabaseTests(unittest.TestCase):
             self.assertIn("memory_min_mb", self.columns(con, "platforms"))
             self.assertIn("runtimes_json", self.columns(con, "platforms"))
             self.assertIn("min_os_version", self.columns(con, "packages"))
+            self.assertIn("platform_id", self.columns(con, "packages"))
             self.assertIn("emulator", self.columns(con, "packages"))
 
     def test_seed_is_idempotent(self):
