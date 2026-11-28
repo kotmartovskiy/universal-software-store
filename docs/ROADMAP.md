@@ -17,7 +17,7 @@
 - [ ] package ingestion API
 - [ ] package hash calculation and verification
 - [ ] source/signature verification and provenance history
-- [ ] catalog HTTP API backed by SQLite
+- [x] read-only device and software catalog API backed by SQLite
 
 ## Phase 2 — Compatibility engine
 - [x] initial deterministic compatibility rules
