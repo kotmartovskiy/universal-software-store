@@ -11,6 +11,7 @@
 - [x] software/release/package entities
 - [x] OS/platform and device registry schema
 - [x] package provenance, redistribution and SHA-256 fields
+- [x] explicit package-to-target-platform relationship
 - [x] initial seed dataset
 - [x] schema initialization and additive compatibility-graph migration
 - [x] repeatable seed operation
