@@ -11,7 +11,7 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 - Separate catalog resolution and device installation states.
 - Additive device inventory scan/item schema with per-device snapshots, exact package-ID matches, explicit package-format coverage, scan completeness and freshness handling.
 - Compatibility assessment consumes latest fresh inventory evidence; absence becomes `missing` only for complete scans covering the package format. Partial, stale, failed and uncovered scans remain `unknown`.
-- Inventory ingestion is currently a Python library function; no HTTP write endpoint or device collector is exposed.
+- Android inventory collector is implemented as a host-side, read-only ADB Python CLI. It enumerates visible users and installed packages, records Android build metadata, and only matches apps through explicit application-ID/version mappings.
 - Read-only `GET /api/compatibility?package_id=...&device_id=...` assessment endpoint.
 - Assessment uses the package's explicit target platform and the selected device's own platform profile.
 - Missing target platform/device profile returns `unknown`; no platform inference.
@@ -23,13 +23,13 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 2. Compatibility scores remain heuristic and do not prove execution.
 3. CPU/ABI coverage is incomplete, including loader and userspace-library evidence.
 4. Version parsing supports numeric dotted versions only; OS-specific schemes need dedicated comparators.
-5. No platform-specific installed-software collector exists. Inventory ingestion is manual/library-level; evidence depends on collector correctness and its declared coverage. No signed device attestation or anti-tamper guarantee.
+5. Android ADB collector is not yet validated on physical devices/OEM variants. It requires an authorized debugging session; no Android-resident agent, background sync, signed device attestation or anti-tamper guarantee exists.
 6. Package hash calculation/verification, signatures and provenance history are not implemented.
 7. Package hosting, distribution, authentication, authorization and audit logging are not implemented.
 
 ## Next vertical slice
 
-Implement and validate platform-specific inventory collectors and exact package matching; add signed device identity/attestation only if the threat model requires it. Improve device/platform evidence quality using real devices/packages. Do not begin package ingestion or distribution until the compatibility evidence model is validated.
+Run the ADB collector on physical Android devices and validate package enumeration, multi-user behavior and exact identifier mapping. Then implement collectors for other OS families. Consider signed device identity only if the threat model requires it.
 
 ## Boundaries
 

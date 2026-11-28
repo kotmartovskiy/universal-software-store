@@ -77,3 +77,33 @@ The assessment uses the latest scan for the selected device. Evidence older than
 The compatibility response includes `inventory_evidence`, with scan identity, timestamp, source, status, coverage and per-package states. The dependency resolver consumes those per-package states; catalog presence alone is never treated as installation proof.
 
 This evidence is only as trustworthy as the collector and its coverage declaration. There is no cryptographic device identity, signed attestation, package-manager adapter, or anti-tamper guarantee.
+
+
+## Android inventory collector (ADB, read-only)
+
+The first platform collector is a host-side Python CLI; no application is installed on Android. Requirements: Python 3.11+, Android Platform Tools on the host, USB debugging enabled, and an ADB host key authorized on the phone. Confirm the connection with `adb devices`.
+
+Run from the repository root:
+
+```bash
+python -m catalog.android_collector --device-id my-android-phone --serial <adb-serial>
+```
+
+The collector reads build properties, enumerates Android users using `pm list users`, enumerates packages for each visible user using `pm list packages`, and extracts version names from `dumpsys package`. It performs no install, uninstall, launch, enable/disable, or settings changes. It creates or updates the catalog device/platform profile using the supplied stable device ID. If that ID already belongs to a non-Android platform, collection stops.
+
+Package matching requires an explicit row in `package_identifiers`, namespace `android.application_id`, with the Android application ID and (where known) exact version name. There is no matching by display name. Multiple catalog targets are ambiguous; unmapped applications remain unmatched. A complete scan covers `apk` only if package enumeration succeeds for every enumerated Android user. If any user enumeration fails, the scan is partial and absence remains unknown.
+
+Example mapping:
+
+```python
+from catalog.identifiers import register_package_identifier, ANDROID_APPLICATION_ID
+
+register_package_identifier(
+    package_id="catalog-package-id",
+    namespace=ANDROID_APPLICATION_ID,
+    external_id="com.example.application",
+    version="1.2.3",
+)
+```
+
+This is a host-side ADB prototype, not an Android-resident agent or background sync service. The build fingerprint and ADB serial are descriptive metadata, not cryptographic device authentication. Completeness is limited to packages visible to Android's shell package manager for the users it enumerates; OEM-specific behavior and hidden profiles require physical-device validation.

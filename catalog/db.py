@@ -40,6 +40,8 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
             ("compatibility_layer", "TEXT"), ("emulator", "TEXT"),
         ),
     )
+    if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='inventory_scans'").fetchone():
+        _ensure_columns(con, "inventory_scans", (("metadata_json", "TEXT NOT NULL DEFAULT '{}'"),))
     con.executescript(
         """
         CREATE TABLE IF NOT EXISTS dependencies (
@@ -68,6 +70,7 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
             source TEXT NOT NULL,
             status TEXT NOT NULL CHECK(status IN ('complete', 'partial', 'failed')),
             coverage_json TEXT NOT NULL DEFAULT '[]',
+            metadata_json TEXT NOT NULL DEFAULT '{}',
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(device_id) REFERENCES devices(id)
         );
@@ -88,6 +91,17 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
         );
         CREATE INDEX IF NOT EXISTS idx_inventory_items_scan_package
             ON inventory_items(scan_id, package_id);
+        CREATE TABLE IF NOT EXISTS package_identifiers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            package_id TEXT NOT NULL,
+            namespace TEXT NOT NULL,
+            external_id TEXT NOT NULL,
+            version TEXT,
+            FOREIGN KEY(package_id) REFERENCES packages(id) ON DELETE CASCADE,
+            UNIQUE(package_id, namespace, external_id, version)
+        );
+        CREATE INDEX IF NOT EXISTS idx_package_identifiers_lookup
+            ON package_identifiers(namespace, external_id, version);
         """
     )
 

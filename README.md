@@ -37,7 +37,7 @@ python -m unittest discover -s catalog/tests -v
 
 ## Current boundaries
 
-- Device inventory evidence is stored per scan with explicit format coverage and freshness; no platform-specific collector or signed device attestation exists.
+- Android inventory can be collected read-only through an authorized ADB connection; exact package matching requires an explicit application-ID/version mapping. No signed device attestation exists.
 - Compatibility is static evidence classification, not a validated hardware compatibility oracle or execution guarantee.
 - Software browsing/compatibility UI, package ingestion and distribution are not implemented.
 - Package hashes/provenance fields are metadata; hash validation and signature verification are not implemented.

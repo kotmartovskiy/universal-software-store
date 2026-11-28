@@ -23,7 +23,8 @@
 - [x] optional dependency, ambiguity, cycle and conservative version-constraint handling
 - [x] read-only package/device compatibility assessment endpoint
 - [x] additive device inventory snapshot/evidence model with explicit coverage and freshness
-- [ ] platform-specific inventory collectors and exact package matching validation
+- [x] first Android package inventory collector via read-only ADB; explicit application-ID/version mapping
+- [ ] Android collector validation on physical devices and Android/OEM variants
 - [ ] validated OS/CPU/ABI/runtime and emulator capability matrices
 - [x] API integration tests for compatibility endpoint contract and status codes
 - [ ] regression cases from real devices/packages

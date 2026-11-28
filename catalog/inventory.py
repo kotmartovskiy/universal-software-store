@@ -22,6 +22,7 @@ def record_inventory_scan(
     items: Iterable[dict[str, Any]],
     db_path: str | Path = DB,
     scan_id: str | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> str:
     """Persist one inventory snapshot. Items must be exact package-ID matches to count."""
     if status not in VALID_SCAN_STATUSES:
@@ -55,10 +56,10 @@ def record_inventory_scan(
                 raise ValueError("matched inventory item requires package_id")
         con.execute(
             """INSERT INTO inventory_scans
-               (id, device_id, observed_at, source, status, coverage_json)
-               VALUES (?, ?, ?, ?, ?, ?)""",
+               (id, device_id, observed_at, source, status, coverage_json, metadata_json)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (identifier, device_id, timestamp.astimezone(timezone.utc).isoformat(),
-             source, status, json.dumps(coverage)),
+             source, status, json.dumps(coverage), json.dumps(metadata or {}, sort_keys=True)),
         )
         for item in normalized_items:
             con.execute(
@@ -91,7 +92,7 @@ def get_device_inventory_evidence(
         return {"device_id": device_id, "scan_id": None, "states": {}, "basis": "no package ids"}
     with connect(db_path) as con:
         scan = con.execute(
-            """SELECT id, observed_at, source, status, coverage_json
+            """SELECT id, observed_at, source, status, coverage_json, metadata_json
                FROM inventory_scans WHERE device_id=?
                ORDER BY observed_at DESC, id DESC LIMIT 1""",
             (device_id,),
@@ -143,6 +144,7 @@ def get_device_inventory_evidence(
         "source": scan["source"],
         "scan_status": scan["status"],
         "covered_formats": coverage,
+        "metadata": json.loads(scan["metadata_json"] or "{}"),
         "fresh": fresh,
         "states": states,
         "basis": "exact package ID matches; absence is negative evidence only for fresh complete scans covering the package format",
