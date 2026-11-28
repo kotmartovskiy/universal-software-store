@@ -43,7 +43,7 @@ Trusted local code can register package bytes using catalog.artifacts.register_p
 
 - Android inventory can be collected read-only through an authorized ADB connection; exact package matching requires an explicit application-ID/version mapping. No signed device attestation exists.
 - Compatibility is static evidence classification, not a validated hardware compatibility oracle or execution guarantee.
-- Android store client, publisher CLI, authenticated LAN distribution and automatic updates are not implemented.
+- Android store client, authenticated LAN distribution and automatic updates are not implemented.
 - Local artifact hashes and sizes are verified against the registration record; publisher signatures and provenance attestation are not implemented.
 - No HTTP upload, authenticated LAN repository, Android store client or automatic update workflow exists.
 

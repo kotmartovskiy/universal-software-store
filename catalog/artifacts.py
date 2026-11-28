@@ -124,4 +124,4 @@ def get_verified_package_artifact(package_id: str, db_path: str | Path = DB,
         raise ValueError("artifact_integrity_mismatch")
     return {"path": path, "file_name": row["file_name"], "size_bytes": row["size_bytes"],
             "sha256": row["sha256"],
-            "content_type": mimetypes.guess_type(row["file_name"])[0] or "application/octet-stream"}
+            "content_type": ("application/vnd.android.package-archive" if row["file_name"].lower().endswith(".apk") else (mimetypes.guess_type(row["file_name"])[0] or "application/octet-stream"))}

@@ -36,7 +36,7 @@
 - [x] explicit publisher classification and additive migration
 - [x] local artifact registration with content-addressed storage and SHA-256
 - [x] integrity verification before HTTP download
-- [ ] local publisher CLI and release workflow
+- [x] local publisher CLI for registering first-party or explicitly redistributable packages
 - [ ] authenticated LAN package repository
 - [ ] client-side verification, installation and update discovery
 - [ ] official source links and release discovery
