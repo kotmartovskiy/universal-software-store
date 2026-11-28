@@ -26,7 +26,7 @@ From the repository root:
 ```bash
 python -m catalog.db
 python -m catalog.seed
-python server/app.py
+python -m server.app
 ```
 
 The catalog database is created at `catalog/store.db` (ignored by Git). The prototype HTTP server listens on `127.0.0.1:8090`; at this stage its device list is read from `data/devices.json`, not from SQLite.
@@ -43,7 +43,7 @@ python -m unittest discover -s catalog/tests -v
 - Compatibility rules are an initial heuristic, not a validated hardware compatibility oracle.
 - Dependency records are modeled, but the evaluator does not yet resolve dependency graphs.
 - Package hashes/provenance fields exist in the schema; package ingestion, signature verification and hash validation are not implemented.
-- No APK publication, LAN package repository or Android store client exists yet.
+- No package upload, APK publication, LAN package repository or Android store client exists yet.
 
 See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md).
 
