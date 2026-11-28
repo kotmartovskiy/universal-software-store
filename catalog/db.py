@@ -1,16 +1,23 @@
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "store.db"
 SCHEMA = ROOT / "schema.sql"
 
 
-def connect(db_path: str | Path = DB) -> sqlite3.Connection:
+@contextmanager
+def connect(db_path: str | Path = DB) -> Iterator[sqlite3.Connection]:
     con = sqlite3.connect(str(db_path))
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys=ON")
-    return con
+    try:
+        with con:
+            yield con
+    finally:
+        con.close()
 
 
 def _ensure_columns(con: sqlite3.Connection, table: str, columns: tuple[tuple[str, str], ...]) -> None:
