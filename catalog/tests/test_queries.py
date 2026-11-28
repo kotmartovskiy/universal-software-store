@@ -25,9 +25,8 @@ class CatalogQueryTests(unittest.TestCase):
 
     def test_software_releases_and_packages_are_nested(self):
         software = list_software(self.db_path)
-        self.assertEqual(len(software), 1)
-        item = software[0]
-        self.assertEqual(item["id"], "demo-notepad")
+        self.assertEqual(len(software), 4)
+        item = next(entry for entry in software if entry["id"] == "demo-notepad")
         self.assertEqual(item["releases"][0]["id"], "demo-notepad-1")
         self.assertEqual(item["releases"][0]["packages"][0]["id"], "demo-notepad-sis")
         self.assertEqual(item["releases"][0]["packages"][0]["provenance"], "reconstruction")
