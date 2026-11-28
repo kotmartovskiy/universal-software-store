@@ -61,13 +61,17 @@ def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
             """SELECT
                    s.id AS software_id, s.name, s.developer, s.family_id, s.description,
                    r.id AS release_id, r.version, r.release_date, r.status,
-                   p.id AS package_id, p.format, p.architecture, p.sha256,
+                   p.id AS package_id, p.format, p.architecture, p.platform_id AS target_platform_id,
+                   tp.os_family AS target_os_family, tp.os_version AS target_os_version,
+                   tp.cpu_arch AS target_cpu_arch, tp.abi AS target_abi, tp.runtimes_json AS target_runtimes_json,
+                   p.sha256,
                    p.provenance, p.redistribution, p.source_url,
                    p.min_os_version, p.max_os_version, p.abi, p.min_ram_mb,
                    p.runtime, p.compatibility_layer, p.emulator
                FROM software AS s
                LEFT JOIN releases AS r ON r.software_id = s.id
                LEFT JOIN packages AS p ON p.release_id = r.id
+               LEFT JOIN platforms AS tp ON tp.id = p.platform_id
                ORDER BY s.name, r.release_date, r.version, p.id"""
         ).fetchall()
 
@@ -104,6 +108,17 @@ def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
                 {
                     "id": row["package_id"],
                     "format": row["format"],
+                    "target_platform": (
+                        {
+                            "id": row["target_platform_id"],
+                            "os_family": row["target_os_family"],
+                            "os_version": row["target_os_version"],
+                            "cpu_architecture": row["target_cpu_arch"],
+                            "abi": row["target_abi"],
+                            "runtimes": _decode_json(row["target_runtimes_json"], []),
+                        }
+                        if row["target_platform_id"] is not None else None
+                    ),
                     "architecture": row["architecture"],
                     "sha256": row["sha256"],
                     "provenance": row["provenance"],
