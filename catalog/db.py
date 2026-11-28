@@ -30,6 +30,7 @@ def _ensure_columns(con: sqlite3.Connection, table: str, columns: tuple[tuple[st
 
 
 def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
+    _ensure_columns(con, "software", (("publisher_kind", "TEXT NOT NULL DEFAULT 'unknown'"),))
     _ensure_columns(con, "platforms", (("memory_min_mb", "INTEGER"), ("runtimes_json", "TEXT")))
     _ensure_columns(
         con,
@@ -102,6 +103,15 @@ def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
         );
         CREATE INDEX IF NOT EXISTS idx_package_identifiers_lookup
             ON package_identifiers(namespace, external_id, version);
+        CREATE TABLE IF NOT EXISTS package_artifacts (
+            package_id TEXT PRIMARY KEY,
+            relative_path TEXT NOT NULL UNIQUE,
+            file_name TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL CHECK(size_bytes > 0),
+            sha256 TEXT NOT NULL CHECK(length(sha256) = 64),
+            verified_at TEXT NOT NULL,
+            FOREIGN KEY(package_id) REFERENCES packages(id) ON DELETE CASCADE
+        );
         """
     )
 
