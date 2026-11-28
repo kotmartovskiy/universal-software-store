@@ -57,11 +57,16 @@ def seed(db_path: str | Path = DB) -> None:
              None, None, None),
         )
         con.execute(
-            """INSERT OR IGNORE INTO compatibility
+            """INSERT INTO compatibility
                (package_id, device_id, level, score, reason)
-               VALUES (?, ?, ?, ?, ?)""",
+               SELECT ?, ?, ?, ?, ?
+               WHERE NOT EXISTS (
+                   SELECT 1 FROM compatibility
+                   WHERE package_id = ? AND device_id = ? AND level = ?
+               )""",
             ("demo-notepad-sis", "nokia-n73", "partial", 85,
-             "Demo seed record; runtime and package provenance are not verified"),
+             "Demo seed record; runtime and package provenance are not verified",
+             "demo-notepad-sis", "nokia-n73", "partial"),
         )
 
 
