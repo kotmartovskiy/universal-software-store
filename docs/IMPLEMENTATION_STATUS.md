@@ -32,7 +32,7 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 
 ## Next vertical slice
 
-Add a local publisher CLI and register a real Receipt Vault APK as a first-party release. Then implement the Android store client against the catalog and download contracts. Keep the service loopback-only until authenticated LAN access is implemented.
+Register a real Receipt Vault APK as a first-party release using the local publisher CLI. Then implement the Android store client against the catalog and download contracts. Keep the service loopback-only until authenticated LAN access is implemented.
 
 ## Boundaries
 

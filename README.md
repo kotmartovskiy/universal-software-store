@@ -37,7 +37,7 @@ python -m unittest discover -s catalog/tests -v
 
 ## Local package publication
 
-Trusted local code can register package bytes using catalog.artifacts.register_package_artifact(package_id, source_path). Registration requires an explicit target platform and either first-party ownership or explicit redistribution permission. Bytes are stored content-addressed; SHA-256 and size are rechecked before download. No HTTP upload endpoint exists, and the server remains loopback-only until authentication is implemented.
+Trusted local code can register package bytes using catalog.artifacts.register_package_artifact(package_id, source_path). Registration requires an explicit target platform and either first-party ownership or explicit redistribution permission. Bytes are stored content-addressed; SHA-256 and size are rechecked before download. No HTTP upload endpoint exists, and the server remains loopback-only until authentication is implemented. A local CLI is provided by `python -m catalog.publish_artifact`.
 
 ## Current boundaries
 

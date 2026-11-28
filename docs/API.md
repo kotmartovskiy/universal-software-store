@@ -53,7 +53,7 @@ The exact score and reason depend on catalog metadata. The endpoint does not cla
 
 Streams a locally registered artifact after rechecking SHA-256 and size. Missing artifacts return 404; integrity mismatch returns 409. The API does not expose server filesystem paths.
 
-Artifacts are registered only by trusted local code with catalog.artifacts.register_package_artifact(package_id, source_path). Publication requires an explicit package target platform. First-party software may publish its own build; third-party software requires explicit redistribution permission (allowed, permitted or redistributable). Unknown redistribution is not permission. APK records require an .apk file. Bytes are stored content-addressed under USS_ARTIFACT_ROOT (default var/artifacts).
+Artifacts are registered only by trusted local code with catalog.artifacts.register_package_artifact(package_id, source_path). Publication requires an explicit package target platform. First-party software may publish its own build; third-party software requires explicit redistribution permission (allowed, permitted or redistributable). Unknown redistribution is not permission. APK records require an .apk file. Bytes are stored content-addressed under USS_ARTIFACT_ROOT (default var/artifacts). Run `python -m catalog.publish_artifact --package-id <id> --source <path>` from the repository root to publish a local file.
 
 The hash verifies integrity against the local registration record, not publisher identity, signature or binary safety. No HTTP upload endpoint or publisher authentication exists.
 

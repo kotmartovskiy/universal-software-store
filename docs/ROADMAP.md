@@ -41,9 +41,6 @@
 - [ ] client-side verification, installation and update discovery
 - [ ] official source links and release discovery
 - [ ] mirrors and archive references
-- [ ] local LAN package repository
-- [ ] package integrity verification during download
-- [ ] access control and publication workflow
 
 ## Phase 4 — UI
 - [x] initial local web shell
