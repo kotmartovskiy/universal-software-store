@@ -14,7 +14,8 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 - Catalog bootstrap and seed examples.
 - Deterministic compatibility prototype using OS family/version, CPU architecture, ABI, RAM, runtime and optional compatibility layer/emulator metadata.
 - Initial unit tests for compatibility outcomes.
-- The web shell serves a static device JSON file and a health endpoint.
+- The HTTP server serves device profiles and software/release/package records from SQLite through read-only endpoints.
+- The web shell obtains device profiles through the SQLite-backed `/api/devices` endpoint; the software endpoint is available but not yet presented in the UI.
 
 ## Implemented on this branch
 
@@ -29,7 +30,7 @@ The workflow is configured, but no successful CI run has yet been confirmed for 
 
 ## Known gaps and correctness risks
 
-1. **The web app is not a catalog client yet.** `server/app.py` reads `data/devices.json`; it does not initialize or query SQLite.
+1. **The UI is only partially connected.** Device profiles are loaded from SQLite, but the UI does not yet browse software, releases or packages. The HTTP API is read-only.
 2. **The compatibility score is heuristic.** A high score is not empirical proof that a package runs on a device.
 3. **ABI and runtime uncertainty can be understated.** The current evaluator can return `native` when OS and CPU architecture match even if ABI/runtime evidence is absent. This needs a conservative evidence policy before the result is user-facing.
 4. **Architecture aliases are incomplete.** CPU compatibility cannot be established from broad labels alone; ARM instruction level, endianness, ABI, loader and userspace libraries may matter.
