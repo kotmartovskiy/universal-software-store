@@ -41,13 +41,13 @@ The workflow is configured, but no successful CI run has yet been confirmed for 
 
 ## Next vertical slice
 
-Harden the compatibility evaluator before exposing its results to users:
-- do not return `native` when ABI/runtime evidence is insufficient;
-- validate OS version and architecture metadata instead of guessing;
-- make dependency-aware results distinguish confirmed, missing and unknown dependencies;
-- add regression cases for ARM ABI/loader and x86-on-x64 edge cases.
+Complete the SQLite-backed compatibility path in bounded steps:
+- resolve dependency rows for direct package and software references, including optional dependencies, version constraints and cycles;
+- classify unresolved or unsupported dependency states conservatively (`unknown` rather than guessing);
+- expose a read-only compatibility endpoint using the package's explicit target platform and the selected device's platform;
+- add regression tests for missing target-platform metadata, dependency resolution and endpoint error handling.
 
-After that, add a read-only compatibility endpoint and a provenance/hash verification path. Package hosting, APK auto-installation, account management and the AI layer remain deferred.
+Package ingestion, byte/hash verification, signatures and provenance history remain a separate trust-and-ingestion slice. Package hosting, APK auto-installation, account management and the AI layer remain deferred.
 
 
 ## Package target platform relationship
