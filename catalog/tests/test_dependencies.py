@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,13 +30,24 @@ class DependencyResolutionTests(unittest.TestCase):
 
     def add_dependency(self, package, package_target=None, software_target=None,
                        constraint=None, optional=0):
-        with connect(self.db) as con:
-            con.execute(
-                """INSERT INTO dependencies
-                   (package_id, depends_on_package_id, software_id, version_constraint, optional)
-                   VALUES (?, ?, ?, ?, ?)""",
-                (package, package_target, software_target, constraint, optional),
-            )
+        if package_target and package_target not in {"root-pkg", "lib-pkg", "lib-v2", "foreign-lib"}:
+            # Simulate a dangling legacy reference; current schema normally blocks this via FK.
+            with sqlite3.connect(self.db) as con:
+                con.execute("PRAGMA foreign_keys=OFF")
+                con.execute(
+                    """INSERT INTO dependencies
+                       (package_id, depends_on_package_id, software_id, version_constraint, optional)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (package, package_target, software_target, constraint, optional),
+                )
+        else:
+            with connect(self.db) as con:
+                con.execute(
+                    """INSERT INTO dependencies
+                       (package_id, depends_on_package_id, software_id, version_constraint, optional)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (package, package_target, software_target, constraint, optional),
+                )
 
     def test_direct_dependency_resolves_without_claiming_installation(self):
         self.add_dependency("root-pkg", package_target="lib-pkg")

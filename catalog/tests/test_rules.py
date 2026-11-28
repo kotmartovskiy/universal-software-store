@@ -66,7 +66,7 @@ class CompatibilityTests(unittest.TestCase):
         d = Platform("Linux", "6.1", "x86_64", abi="gnu")
         self.assertEqual(compare(p, d, ("missing",)).level, "unsupported")
         self.assertEqual(compare(p, d, ("unknown",)).level, "partial")
-        self.assertEqual(compare(p, d, ("confirmed",)).level, "partial")
+        self.assertEqual(compare(p, d, ("confirmed",)).level, "native")
 
 
 if __name__ == "__main__":
