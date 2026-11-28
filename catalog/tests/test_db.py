@@ -30,6 +30,7 @@ class CatalogDatabaseTests(unittest.TestCase):
                              "compatibility_tools"}.issubset(tables))
             self.assertIn("runtimes_json", self.columns(con, "platforms"))
             self.assertIn("min_os_version", self.columns(con, "packages"))
+            self.assertIn("platform_id", self.columns(con, "packages"))
 
     def test_init_migrates_legacy_catalog(self):
         with closing(sqlite3.connect(self.db_path)) as con:
