@@ -1,13 +1,75 @@
 import sqlite3
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent
-DB=ROOT/'store.db'
-SCHEMA=ROOT/'schema.sql'
-def connect():
-    con=sqlite3.connect(DB)
-    con.row_factory=sqlite3.Row
-    con.execute('PRAGMA foreign_keys=ON')
+
+ROOT = Path(__file__).resolve().parent
+DB = ROOT / "store.db"
+SCHEMA = ROOT / "schema.sql"
+
+
+def connect(db_path: str | Path = DB) -> sqlite3.Connection:
+    con = sqlite3.connect(str(db_path))
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys=ON")
     return con
-def init_db():
-    with connect() as con: con.executescript(SCHEMA.read_text(encoding='utf-8'))
-if __name__=='__main__': init_db(); print(DB)
+
+
+def _ensure_columns(con: sqlite3.Connection, table: str, columns: tuple[tuple[str, str], ...]) -> None:
+    existing = {row["name"] for row in con.execute(f"PRAGMA table_info({table})")}
+    if not existing:
+        raise RuntimeError(f"Cannot migrate missing table: {table}")
+    for name, sql_type in columns:
+        if name not in existing:
+            con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}")
+
+
+def _apply_compatibility_graph_migration(con: sqlite3.Connection) -> None:
+    _ensure_columns(con, "platforms", (("memory_min_mb", "INTEGER"), ("runtimes_json", "TEXT")))
+    _ensure_columns(
+        con,
+        "packages",
+        (
+            ("min_os_version", "TEXT"), ("max_os_version", "TEXT"), ("abi", "TEXT"),
+            ("min_ram_mb", "INTEGER"), ("runtime", "TEXT"),
+            ("compatibility_layer", "TEXT"), ("emulator", "TEXT"),
+        ),
+    )
+    con.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS dependencies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            package_id TEXT NOT NULL,
+            depends_on_package_id TEXT,
+            software_id TEXT,
+            version_constraint TEXT,
+            kind TEXT DEFAULT 'runtime',
+            optional INTEGER DEFAULT 0,
+            FOREIGN KEY(package_id) REFERENCES packages(id),
+            FOREIGN KEY(depends_on_package_id) REFERENCES packages(id),
+            FOREIGN KEY(software_id) REFERENCES software(id)
+        );
+        CREATE TABLE IF NOT EXISTS compatibility_tools (
+            id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL,
+            source_url TEXT, description TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_dependencies_package ON dependencies(package_id);
+        CREATE INDEX IF NOT EXISTS idx_dependencies_software ON dependencies(software_id);
+        """
+    )
+
+
+def migrate_database(db_path: str | Path = DB) -> None:
+    with connect(db_path) as con:
+        _apply_compatibility_graph_migration(con)
+
+
+def init_db(db_path: str | Path = DB) -> None:
+    db_path = Path(db_path)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with connect(db_path) as con:
+        con.executescript(SCHEMA.read_text(encoding="utf-8"))
+        _apply_compatibility_graph_migration(con)
+
+
+if __name__ == "__main__":
+    init_db()
+    print(DB)
