@@ -67,8 +67,11 @@ def assess_package_compatibility(
 
     def collect_dependency_states(nodes):
         for node in nodes:
-            if not node["optional"]:
-                dependency_states_list.append(node["device_state"])
+            if node["optional"]:
+                if node["device_state"] == "confirmed":
+                    collect_dependency_states(node.get("children", []))
+                continue
+            dependency_states_list.append(node["device_state"])
             collect_dependency_states(node.get("children", []))
 
     collect_dependency_states(dependency_result["dependencies"])
