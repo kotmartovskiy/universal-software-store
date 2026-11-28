@@ -106,4 +106,4 @@ register_package_identifier(
 )
 ```
 
-This is a host-side ADB prototype, not an Android-resident agent or background sync service. The build fingerprint and ADB serial are descriptive metadata, not cryptographic device authentication. Completeness is limited to packages visible to Android's shell package manager for the users it enumerates; OEM-specific behavior and hidden profiles require physical-device validation.
+This is a host-side ADB prototype, not an Android-resident agent or background sync service. The build fingerprint and ADB serial are descriptive metadata, not cryptographic device authentication. Completeness is limited to packages visible to Android's shell package manager for the users it enumerates; OEM-specific behavior and hidden profiles require broader physical-device validation. The first physical validation on a Huawei P60 Pro (Android 12 / SDK 31) collected 503 package IDs for the single visible owner user without command errors; see [Android physical validation](ANDROID-PHYSICAL-VALIDATION.md).
