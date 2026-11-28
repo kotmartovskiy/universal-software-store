@@ -31,6 +31,10 @@ class CatalogQueryTests(unittest.TestCase):
         self.assertEqual(item["releases"][0]["id"], "demo-notepad-1")
         self.assertEqual(item["releases"][0]["packages"][0]["id"], "demo-notepad-sis")
         self.assertEqual(item["releases"][0]["packages"][0]["provenance"], "reconstruction")
+        target = item["releases"][0]["packages"][0]["target_platform"]
+        self.assertEqual(target["id"], "symbian-9.1")
+        self.assertEqual(target["os_family"], "Symbian")
+        self.assertEqual(target["os_version"], "9.1")
 
 
 if __name__ == "__main__":
