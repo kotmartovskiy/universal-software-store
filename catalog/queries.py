@@ -27,7 +27,11 @@ def list_devices(db_path: str | Path = DB) -> list[dict[str, Any]]:
     devices = []
     for row in rows:
         metadata = _decode_json(row["metadata_json"], {})
+        if not isinstance(metadata, dict):
+            metadata = {}
         runtimes = _decode_json(row["runtimes_json"], [])
+        if not isinstance(runtimes, list):
+            runtimes = []
         devices.append(
             {
                 "id": row["id"],
