@@ -65,3 +65,15 @@ Supported version constraints are a single numeric comparator: `1.2`, `=1.2`, `=
 - Hash/provenance fields are metadata; bytes and signatures are not verified.
 - Compatibility is static evidence classification, not an empirical execution guarantee.
 - Device runtime/tool data is only as reliable as the catalog/device profile supplied.
+
+## Device inventory evidence (library ingestion; no HTTP write endpoint)
+
+The additive `inventory_scans` and `inventory_items` tables store device-scoped observations. The prototype does not expose a network write endpoint or ship a device collector. Trusted local code can use `catalog.inventory.record_inventory_scan(...)`.
+
+A scan has status `complete`, `partial` or `failed`, and an explicit list of covered package formats. An item counts as installation evidence only when it has an exact catalog `package_id` match and `match_status="matched"`. Unmatched and ambiguous observations do not confirm a catalog package.
+
+The assessment uses the latest scan for the selected device. Evidence older than 30 days is stale by default. A fresh exact match in a complete or partial scan yields `confirmed`. Absence yields `missing` only when the scan is fresh, marked `complete`, and its declared coverage includes that package format. Absence from a partial, failed, stale, or out-of-coverage scan remains `unknown`.
+
+The compatibility response includes `inventory_evidence`, with scan identity, timestamp, source, status, coverage and per-package states. The dependency resolver consumes those per-package states; catalog presence alone is never treated as installation proof.
+
+This evidence is only as trustworthy as the collector and its coverage declaration. There is no cryptographic device identity, signed attestation, package-manager adapter, or anti-tamper guarantee.
