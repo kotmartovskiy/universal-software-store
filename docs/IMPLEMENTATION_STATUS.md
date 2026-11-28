@@ -16,14 +16,16 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 - Initial unit tests for compatibility outcomes.
 - The web shell serves a static device JSON file and a health endpoint.
 
-## Work in progress on this branch
+## Implemented on this branch
 
-- Initialize/migrate the SQLite schema through one database entry point.
-- Make the sample seed compatible with the expanded schema and repeatable.
-- Add database migration and seed tests.
+- Initialize the SQLite schema and apply the additive compatibility-graph migration through one database entry point.
+- Use explicit column lists in the seed data so schema changes do not break positional inserts.
+- Make seed insertion repeatable, including the compatibility sample.
+- Close SQLite connections deterministically.
+- Add tests for fresh schema creation, migration from the earlier schema and idempotent seeding.
 - Add a Python 3.11 GitHub Actions workflow for compilation and unit tests.
 
-The workflow has been added, but no successful CI run has yet been confirmed for this branch. Do not treat the new tests as passing until the Actions run is inspected.
+The workflow is configured, but no successful CI run has yet been confirmed for this branch. The test code exists; its GitHub Actions result remains unverified.
 
 ## Known gaps and correctness risks
 
