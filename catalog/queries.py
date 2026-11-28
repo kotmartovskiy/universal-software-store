@@ -59,7 +59,7 @@ def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
     with connect(db_path) as con:
         rows = con.execute(
             """SELECT
-                   s.id AS software_id, s.name, s.developer, s.family_id, s.description,
+                   s.id AS software_id, s.name, s.developer, s.family_id, s.description, s.publisher_kind,
                    r.id AS release_id, r.version, r.release_date, r.status,
                    p.id AS package_id, p.format, p.architecture, p.platform_id AS target_platform_id,
                    tp.os_family AS target_os_family, tp.os_version AS target_os_version,
@@ -67,11 +67,14 @@ def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
                    p.sha256,
                    p.provenance, p.redistribution, p.source_url,
                    p.min_os_version, p.max_os_version, p.abi, p.min_ram_mb,
-                   p.runtime, p.compatibility_layer, p.emulator
+                   p.runtime, p.compatibility_layer, p.emulator,
+                   a.file_name AS artifact_file_name, a.size_bytes AS artifact_size_bytes,
+                   a.sha256 AS artifact_sha256, a.verified_at AS artifact_verified_at
                FROM software AS s
                LEFT JOIN releases AS r ON r.software_id = s.id
                LEFT JOIN packages AS p ON p.release_id = r.id
                LEFT JOIN platforms AS tp ON tp.id = p.platform_id
+               LEFT JOIN package_artifacts AS a ON a.package_id = p.id
                ORDER BY s.name, r.release_date, r.version, p.id"""
         ).fetchall()
 
@@ -85,6 +88,7 @@ def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
                 "developer": row["developer"],
                 "family_id": row["family_id"],
                 "description": row["description"],
+                "publisher_kind": row["publisher_kind"],
                 "releases": [],
             },
         )
@@ -131,6 +135,16 @@ def list_software(db_path: str | Path = DB) -> list[dict[str, Any]]:
                     "runtime": row["runtime"],
                     "compatibility_layer": row["compatibility_layer"],
                     "emulator": row["emulator"],
+                    "artifact": (
+                        {
+                            "file_name": row["artifact_file_name"],
+                            "size_bytes": row["artifact_size_bytes"],
+                            "sha256": row["artifact_sha256"],
+                            "verified_at": row["artifact_verified_at"],
+                            "download_url": "/api/packages/" + row["package_id"] + "/download",
+                        }
+                        if row["artifact_sha256"] is not None else None
+                    ),
                 }
             )
 

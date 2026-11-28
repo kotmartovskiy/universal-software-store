@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 from catalog.db import init_db
 from catalog.queries import list_devices, list_software
 from catalog.assessment import assess_package_compatibility
+from catalog.artifacts import get_verified_package_artifact
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -26,13 +27,42 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
         try:
             if path == "/api/health":
-                self.send_json(200, {"status": "ok", "project": "universal-software-store", "schema": "0.3"})
+                self.send_json(200, {"status": "ok", "project": "universal-software-store", "schema": "0.4"})
                 return
             if path == "/api/devices":
                 self.send_json(200, {"devices": list_devices()})
                 return
             if path in ("/api/software", "/api/catalog/software"):
                 self.send_json(200, {"software": list_software()})
+                return
+            if path.startswith("/api/packages/") and path.endswith("/download"):
+                package_id = unquote(path[len("/api/packages/"):-len("/download")].strip("/"))
+                if not package_id or "/" in package_id:
+                    self.send_json(400, {"error": "invalid_package_id"})
+                    return
+                try:
+                    artifact = get_verified_package_artifact(package_id)
+                except FileNotFoundError:
+                    self.send_json(404, {"error": "artifact_file_missing"})
+                    return
+                except ValueError:
+                    self.send_json(409, {"error": "artifact_integrity_mismatch"})
+                    return
+                if artifact is None:
+                    self.send_json(404, {"error": "artifact_not_found"})
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", artifact["content_type"])
+                self.send_header("Content-Length", str(artifact["size_bytes"]))
+                self.send_header("Content-Disposition", f'attachment; filename="{artifact["file_name"]}"')
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                with artifact["path"].open("rb") as stream:
+                    while True:
+                        chunk = stream.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
                 return
             if path == "/api/compatibility":
                 params = parse_qs(parsed.query)
