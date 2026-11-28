@@ -48,3 +48,10 @@ Harden the compatibility evaluator before exposing its results to users:
 - add regression cases for ARM ABI/loader and x86-on-x64 edge cases.
 
 After that, add a read-only compatibility endpoint and a provenance/hash verification path. Package hosting, APK auto-installation, account management and the AI layer remain deferred.
+
+
+## Package target platform relationship
+
+- Packages now have an explicit nullable `platform_id` foreign-key relationship to `platforms`; the additive migration preserves existing records.
+- Software catalog responses expose the linked target platform. The selected device is never used to infer a package's operating system.
+- Existing legacy packages without a target platform remain unresolved until curated; they are not silently assigned a platform.
