@@ -24,7 +24,8 @@
 - [x] read-only package/device compatibility assessment endpoint
 - [ ] installed-software inventory/evidence model
 - [ ] validated OS/CPU/ABI/runtime and emulator capability matrices
-- [ ] API integration tests and regression cases from real devices/packages
+- [x] API integration tests for compatibility endpoint contract and status codes
+- [ ] regression cases from real devices/packages
 
 ## Phase 3 — Distribution
 - [ ] official source links and release discovery

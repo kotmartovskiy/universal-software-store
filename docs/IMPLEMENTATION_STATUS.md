@@ -26,7 +26,7 @@ Snapshot: 2026-11-28. Active development branch: `work/phase-1-catalog-foundatio
 
 ## Next vertical slice
 
-Add API-level integration tests for query parsing, HTTP status codes and response shape, then improve device/platform evidence quality using real device/package cases. Do not begin package ingestion or distribution until the compatibility evidence model is validated.
+Improve device/platform evidence quality using real device/package cases, then add an installed-software inventory/evidence model. Do not begin package ingestion or distribution until the compatibility evidence model is validated.
 
 ## Boundaries
 

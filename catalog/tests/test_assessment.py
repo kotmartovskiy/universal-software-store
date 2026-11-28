@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,19 @@ class CompatibilityAssessmentTests(unittest.TestCase):
             con.execute("UPDATE devices SET platform_id=NULL WHERE id='nokia-n73'")
         result = assess_package_compatibility("demo-notepad-sis", "nokia-n73", self.db)
         self.assertEqual(result["compatibility"]["level"], "unknown")
+
+    def test_optional_missing_dependency_does_not_reduce_assessment(self):
+        baseline = assess_package_compatibility("demo-notepad-sis", "nokia-n73", self.db)
+        with sqlite3.connect(self.db) as con:
+            con.execute("PRAGMA foreign_keys=OFF")
+            con.execute(
+                """INSERT INTO dependencies
+                   (package_id, depends_on_package_id, version_constraint, optional)
+                   VALUES (?, ?, ?, 1)""",
+                ("demo-notepad-sis", "not-in-catalog", None),
+            )
+        result = assess_package_compatibility("demo-notepad-sis", "nokia-n73", self.db)
+        self.assertEqual(result["compatibility"], baseline["compatibility"])
 
     def test_unknown_ids_raise_key_error(self):
         with self.assertRaises(KeyError):

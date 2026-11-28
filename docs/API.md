@@ -32,8 +32,8 @@ Example response shape:
   "device_platform_id": "symbian-9.1",
   "compatibility": {
     "level": "partial",
-    "score": 87,
-    "reason": "..."
+    "score": 82,
+    "reason": "device OS is inside declared package range; CPU architecture exact; package ABI is unspecified"
   },
   "dependency_resolution": {
     "catalog_state": "resolved",
