@@ -58,8 +58,9 @@ class CatalogDatabaseTests(unittest.TestCase):
         seed(self.db_path)
         with closing(sqlite3.connect(self.db_path)) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM devices").fetchone()[0], 2)
-            self.assertEqual(con.execute("SELECT COUNT(*) FROM software").fetchone()[0], 1)
-            self.assertEqual(con.execute("SELECT COUNT(*) FROM packages").fetchone()[0], 1)
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM software").fetchone()[0], 4)
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM packages").fetchone()[0], 4)
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM package_identifiers").fetchone()[0], 3)
             self.assertEqual(con.execute("SELECT COUNT(*) FROM compatibility").fetchone()[0], 1)
 
 
